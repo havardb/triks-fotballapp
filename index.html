@@ -213,13 +213,32 @@ const DATA={
  {id:'sjef',navn:'Går foran laget',kort:'Kapteinen'},
  {id:'joker',navn:'Kom inn og avgjorde',kort:'Jokeren'}
  ],
+ /* En badge er klar når tallet fra BV[id]() når maal */
  badges:[
- {id:'start',navn:'Første økt',krav:'Registrer én øvelse'},
- {id:'fem',navn:'Allsidig',krav:'Prøv 5 ulike øvelser'},
- {id:'rekord',navn:'Ny rekord',krav:'Slå ditt eget resultat'},
- {id:'svak',navn:'Svakfot-helt',krav:'Sølv med svakeste fot'},
- {id:'uke',navn:'God uke',krav:'3 aktive dager på en uke'},
- {id:'halv',navn:'Halve samlingen',krav:'6 av 12 kort'}
+ {id:'start',navn:'Første økt',krav:'Registrer én øvelse',maal:1,type:'Trening'},
+ {id:'ti',navn:'I gang',krav:'Registrer 10 ganger',maal:10,type:'Trening'},
+ {id:'hundre',navn:'Hundreklubben',krav:'Registrer 100 ganger',maal:100,type:'Trening'},
+ {id:'fem',navn:'Allsidig',krav:'Prøv 5 ulike øvelser',maal:5,type:'Trening'},
+ {id:'alle',navn:'Prøvd alt',krav:'Prøv alle 12 øvelsene',maal:12,type:'Trening'},
+ {id:'rekord',navn:'Ny rekord',krav:'Slå ditt eget resultat',maal:1,type:'Trening'},
+ {id:'uke',navn:'God uke',krav:'3 aktive dager på en uke',maal:3,type:'Trening'},
+ {id:'trofast',navn:'Trofast',krav:'10 aktive dager i alt',maal:10,type:'Trening'},
+ {id:'stayer',navn:'Stayer',krav:'30 aktive dager i alt',maal:30,type:'Trening'},
+ {id:'rad',navn:'Hundre på rad',krav:'100 triks med valgfri fot',maal:100,type:'Trening'},
+ {id:'nivaa',navn:'Nivå 10',krav:'Samle nok XP',maal:10,type:'Trening'},
+ {id:'halv',navn:'Halve samlingen',krav:'6 av 12 kort',maal:6,type:'Kort'},
+ {id:'full',navn:'Full samling',krav:'12 av 12 kort',maal:12,type:'Kort'},
+ {id:'svak',navn:'Svakfot-helt',krav:'Sølv med svakeste fot',maal:2,type:'Kort'},
+ {id:'finter',navn:'Fintemester',krav:'Bronse i alle 4 finter',maal:4,type:'Kort'},
+ {id:'kontroll',navn:'Limt til foten',krav:'Sølv i all ballkontroll',maal:4,type:'Kort'},
+ {id:'skatt',navn:'Sølvskatten',krav:'Sølv i 6 øvelser',maal:6,type:'Kort'},
+ {id:'gull',navn:'Første gull',krav:'Gull i én øvelse',maal:1,type:'Kort'},
+ {id:'allegull',navn:'Gullrekka',krav:'Gull i alle 12 øvelser',maal:12,type:'Kort'},
+ {id:'maal',navn:'Nettkjenning',krav:'Scor på straffe',maal:1,type:'Straffespark'},
+ {id:'hat',navn:'Hat trick',krav:'3 straffemål på rad',maal:3,type:'Straffespark'},
+ {id:'sjef',navn:'Straffesjef',krav:'25 straffemål i alt',maal:25,type:'Straffespark'},
+ {id:'samler',navn:'Samler',krav:'10 ulike ekstrakort',maal:10,type:'Straffespark'},
+ {id:'album',navn:'Fullt album',krav:'Alle ekstrakortene',maal:20,type:'Straffespark'}
  ]
 };
 /* Kort med foto. x, y og b er plassering i kortbildet. foto er fotografen, lisens, lisensUrl og kilde vises under «Om bildene» og må være med. */
@@ -309,8 +328,26 @@ function art(id,t,tegn){
 const card=(e,t,n,cls='')=>`<span class="card t${t} ${cls}"><span class="art">${art(e.id,t)}</span>${t?`<span class="lv">${t>3?'Ekstra':DATA.nivaer[t]}</span>`:''}<span class="ft"><span><span class="nm">${t?e.kort:'Låst kort'}</span><span class="ex">${e.navn}</span></span>${t?`<span class="rec">${n}</span>`:''}</span></span>`;
 const backCard=()=>`<span class="card back"><span class="art" style="background:#ff5f33"><svg viewBox="0 0 200 280" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><polygon points="${star(100,140,230,90,12)}" fill="#dcf53a"/><circle cx="100" cy="140" r="62" fill="#2b0b33"/><g transform="translate(100 140) scale(2.900)">${ball(0,0)}</g></svg></span></span>`;
 const avatar=i=>`<svg viewBox="58 16 84 84" aria-hidden="true">${fig({...AVA[i]||AVA[0],so:'#fff',bg:['#fff'],p:[[100,56],[100,85],[100,146],[[70,124],[70,150]],[[130,124],[130,150]],[[90,190],[90,230],[96,236]],[[110,190],[110,230],[116,236]],null]})}</svg>`;
-const BI={start:'<g transform="translate(40 40) scale(1.350)">@@</g>',fem:'<text x="40" y="54" text-anchor="middle" font-family="Anybody,Arial Black" font-weight="900" font-size="40">5</text>',rekord:'<path d="M40 18L60 40H48V60H32V40H20z"/>',svak:'<path d="M24 20H40V38Q58 42 62 50V58H22z"/><path d="M26 58v5M36 58v5M48 58v5M58 58v5" stroke="currentColor" stroke-width="4"/>',uke:'<circle cx="22" cy="42" r="8"/><circle cx="40" cy="42" r="8"/><circle cx="58" cy="42" r="8"/>',halv:'<rect x="20" y="20" width="18" height="40" rx="4"/><rect x="43" y="21.500" width="16" height="37" rx="4" fill="none" stroke="currentColor" stroke-width="3"/>'};
-const badge=(id,on)=>`<svg viewBox="0 0 80 80" aria-hidden="true" style="color:${on?'#2b0b33':'#8a6b90'}" fill="currentColor"><polygon points="${star(40,40,39,33,12)}" fill="${on?'#ffc91f':'#efc3e2'}"/>${BI[id].replace('@@',on?ball(0,0):ball(0,0,'#8a6b90'))}</svg>`;
+const BI={start:'<g transform="translate(40 40) scale(1.350)">@@</g>',fem:'<text x="40" y="54" text-anchor="middle" font-family="Anybody,Arial Black" font-weight="900" font-size="40">5</text>',rekord:'<path d="M40 18L60 40H48V60H32V40H20z"/>',svak:'<path d="M24 20H40V38Q58 42 62 50V58H22z"/><path d="M26 58v5M36 58v5M48 58v5M58 58v5" stroke="currentColor" stroke-width="4"/>',uke:'<circle cx="22" cy="42" r="8"/><circle cx="40" cy="42" r="8"/><circle cx="58" cy="42" r="8"/>',halv:'<rect x="20" y="20" width="18" height="40" rx="4"/><rect x="43" y="21.500" width="16" height="37" rx="4" fill="none" stroke="currentColor" stroke-width="3"/>',
+ ti:'<text x="40" y="51" text-anchor="middle" font-family="Anybody,Arial Black" font-weight="900" font-size="30">10</text>',
+ hundre:'<text x="40" y="49" text-anchor="middle" font-family="Anybody,Arial Black" font-weight="900" font-size="23">100</text>',
+ alle:'<circle cx="25" cy="30" r="3.8"/><circle cx="35" cy="30" r="3.8"/><circle cx="45" cy="30" r="3.8"/><circle cx="55" cy="30" r="3.8"/><circle cx="25" cy="40" r="3.8"/><circle cx="35" cy="40" r="3.8"/><circle cx="45" cy="40" r="3.8"/><circle cx="55" cy="40" r="3.8"/><circle cx="25" cy="50" r="3.8"/><circle cx="35" cy="50" r="3.8"/><circle cx="45" cy="50" r="3.8"/><circle cx="55" cy="50" r="3.8"/>',
+ trofast:'<rect x="21" y="23" width="38" height="36" rx="5"/><path d="M30 18v9M50 18v9" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M31 44l7 7 12-14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
+ stayer:'<path d="M44 16L24 44H38L34 64 56 35H42z"/>',
+ rad:'<path d="M22 56Q26 24 34 56 40 22 46 56 54 24 58 56" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"/><circle cx="58" cy="25" r="6"/>',
+ nivaa:'<rect x="20" y="46" width="10" height="13" rx="2"/><rect x="35" y="35" width="10" height="24" rx="2"/><rect x="50" y="22" width="10" height="37" rx="2"/>',
+ full:'<rect x="17" y="24" width="18" height="32" rx="4" transform="rotate(-12 26 40)"/><rect x="45" y="24" width="18" height="32" rx="4" transform="rotate(12 54 40)"/><rect x="29" y="19" width="22" height="38" rx="4" stroke="#fff" stroke-width="2.5"/>',
+ finter:'<path d="M22 58C22 42 58 46 56 28" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="6"/><path d="M46 30L57 16 66 31z"/>',
+ kontroll:'<path d="M26 20v20a14 14 0 0 0 28 0V20H44v20a4 4 0 0 1-8 0V20z"/><circle cx="40" cy="62" r="4"/>',
+ skatt:'<path d="M28 22H52L62 36 40 61 18 36z"/><path d="M18 36H62M34 36L40 58 46 36" fill="none" stroke="#fff" stroke-width="2.5"/>',
+ gull:'<path d="M29 18l8 18M51 18l-8 18" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="6"/><circle cx="40" cy="47" r="14"/><text x="40" y="54" text-anchor="middle" font-family="Anybody,Arial Black" font-weight="900" font-size="19" fill="#fff" style="fill:#fff">1</text>',
+ allegull:'<path d="M19 27l11 10 10-17 10 17 11-10-5 29H24z"/>',
+ maal:'<path d="M19 57V25H61V57" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"/><circle cx="40" cy="46" r="9"/>',
+ hat:'<path d="M28 21H52V47H28z"/><rect x="17" y="46" width="46" height="9" rx="4.5"/><path d="M28 41H52" stroke="#fff" stroke-width="4"/>',
+ sjef:'<path d="M27 19H53V34a13 13 0 0 1-26 0z"/><path d="M27 24H19q0 13 10 14M53 24h8q0 13-10 14" fill="none" stroke="currentColor" stroke-width="4"/><path d="M37 44h6v9h9v7H28v-7h9z"/>',
+ samler:'<rect x="22" y="19" width="22" height="32" rx="4" fill="none" stroke="currentColor" stroke-width="4"/><rect x="34" y="27" width="24" height="34" rx="4"/><path d="M46 36v16M38 44h16" stroke="#fff" stroke-width="4"/>',
+ album:'<path d="M40 25Q30 18 18 21V55Q30 52 40 59 50 52 62 55V21Q50 18 40 25z"/><path d="M40 26V57" stroke="#fff" stroke-width="3"/>'};
+const badge=(id,on)=>`<svg viewBox="0 0 80 80" aria-hidden="true" style="color:${on?'#2b0b33':'#8a6b90'}" fill="currentColor"><polygon points="${star(40,40,39,33,12)}" fill="${on?{Trening:'#ffc91f',Kort:'#ff8fc7',Straffespark:'#dcf53a'}[DATA.badges.find(b=>b.id===id).type]:'#efc3e2'}"/>${BI[id].replace('@@',on?ball(0,0):ball(0,0,'#8a6b90'))}</svg>`;
 
 /* ---------- TILSTAND ---------- */
 const KEY='triks-v1',fresh=()=>({navn:'',ava:0,best:{},xp:0,logg:[],bdg:[],ekstra:{},niv:{}});
@@ -329,6 +366,15 @@ const target=e=>e.krav[tier(e)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const daily=()=>{const d=new Date();return EX[1+Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)%(EX.length-1)]};
 function nearest(){const d=daily(),l=EX.filter(e=>e!==d&&tier(e)<3);return l.sort((a,b)=>venter(a)-venter(b)||best(b)/target(b)-best(a)/target(a))[0]}
+const antNiv=(n,kat)=>EX.filter(e=>tier(e)>=n&&(!kat||e.kat===kat)).length,aktive=()=>new Set(S.logg.map(x=>day(x.t))).size;
+const BV={
+ start:()=>S.logg.length,ti:()=>S.logg.length,hundre:()=>S.logg.length,fem:()=>Object.keys(S.best).length,alle:()=>Object.keys(S.best).length,
+ rekord:()=>S.logg.some(x=>x.rec)?1:0,trofast:aktive,stayer:aktive,rad:()=>S.best.triks||0,nivaa:()=>level(S.xp).l,
+ uke(){const wk={};S.logg.forEach(x=>(wk[day(monday(x.t))]??=new Set).add(day(x.t)));return Math.max(0,...Object.values(wk).map(s=>s.size))},
+ halv:cards,full:cards,svak:()=>tier(ex('svak')),finter:()=>antNiv(1,'Finter'),kontroll:()=>antNiv(2,'Ballkontroll'),skatt:()=>antNiv(2),gull:()=>antNiv(3),allegull:()=>antNiv(3),
+ maal:()=>antMaal(),sjef:()=>antMaal(),hat:()=>rekke,samler:()=>antEk(),album:()=>antEk()
+};
+const nyeBadges=()=>{const l=DATA.badges.filter(b=>!S.bdg.includes(b.id)&&BV[b.id]()>=b.maal).map(b=>b.id);S.bdg.push(...l);return l};
 function register(id,n,t=Date.now()){
  const e=ex(id),snap=JSON.stringify(S),had=S.best[id],t0=tier(e),l0=level(S.xp).l,parts=[];
  if(S.logg.filter(x=>day(x.t)===day(t)).length<DATA.xp.maksPerDag)parts.push(['Registrert',DATA.xp.registrering]);
@@ -338,9 +384,7 @@ function register(id,n,t=Date.now()){
  if(t0<3&&!venter(e,t)&&n>=target(e))S.niv[id]={t:t0+1,d:day(t)};
  const t1=tier(e);for(let i=t0+1;i<=t1;i++)parts.push([DATA.nivaer[i],DATA.xp.kortniva]);
  const xp=parts.reduce((a,p)=>a+p[1],0);S.xp+=xp;S.logg.push({id,n,t,rec});
- const wk={};S.logg.forEach(x=>(wk[day(monday(x.t))]??=new Set).add(day(x.t)));
- const ok={start:1,fem:Object.keys(S.best).length>=5,rekord:S.logg.some(x=>x.rec),svak:tier(ex('svak'))>=2,uke:Object.values(wk).some(s=>s.size>=3),halv:cards()>=6};
- const nb=DATA.badges.filter(b=>ok[b.id]&&!S.bdg.includes(b.id)).map(b=>b.id);S.bdg.push(...nb);
+ const nb=nyeBadges();
  return{id,n,t0,t1,rec,parts,xp,nb,up:level(S.xp).l>l0?level(S.xp).l:0,snap};
 }
 
@@ -375,7 +419,7 @@ const POS={
 
 /* ---------- STRAFFESPARK ---------- */
 /* a: retning, der ±1 er stolpene, v: kraft 0..1, n: skudd på rad til samme side før dette */
-const EK=DATA.ekstra,antEk=()=>EK.filter(e=>S.ekstra[e.id]).length;
+const EK=DATA.ekstra,antEk=()=>EK.filter(e=>S.ekstra[e.id]).length,antMaal=()=>Object.values(S.ekstra).reduce((a,n)=>a+n,0);
 let skudd={a:0,v:0},W=null,minne={side:'',n:0},rekke=0,fase='',pekt=false;
 const sideAv=a=>a<-.2?'til venstre':a>.2?'til høyre':'midt i mål';
 const husker=a=>minne.side===sideAv(a)?Math.min(minne.n,DATA.straffe.minneMaks):0;
@@ -387,7 +431,7 @@ function utfall(a,v,n=0){
 function nyttKort(){
  const l=EK.filter(e=>!S.ekstra[e.id]),v=l.length?l:EK,e=v[Math.floor(Math.random()*v.length)];
  S.ekstra[e.id]=(S.ekstra[e.id]||0)+1;R=null; /* R=null: «Angre» på en øvelse skal ikke kunne slette kortet */
- return W={id:e.id,ny:!!l.length};
+ return W={id:e.id,ny:!!l.length,nb:nyeBadges()};
 }
 const sikte=(a,v)=>{const m=DATA.straffe.maksKraft;return [180+a*116,v<=m?158-v/m*92:66-(v-m)/(1-m)*46]};
 const KP={sk:S3,h:'buzz',hc:'#1a0d0a',sh:'#dcf53a',st:'#2b0b33',so:'#dcf53a',bg:['#fff']};
@@ -493,11 +537,11 @@ const V={
  vunnet(){const e=EK.find(e=>e.id===W.id),n=S.ekstra[e.id];return `<div class="rew"><h1 class="bef">Mål! Du vant et kort</h1><h1 class="aft"></h1>
   <button class="flip" data-do="flip" aria-label="Åpne kortet"><span>${backCard()}${card(e,4,'×'+n,'front')}</span></button>${konfetti()}
   <div class="bef" style="width:100%;margin-top:auto"><button class="btn lime" data-do="flip">Åpne kortet</button></div>
-  <div class="aft"><p>${W.ny?`Nytt ekstrakort! Du har ${antEk()} av ${EK.length}.`:`Du har nå ${n} av dette kortet.`}</p><button class="btn lime" data-go="straffe">Ta en ny straffe</button><button class="btn line" data-go="samling">Se samlingen</button></div></div>`},
+  <div class="aft"><p>${W.ny?`Nytt ekstrakort! Du har ${antEk()} av ${EK.length}.`:`Du har nå ${n} av dette kortet.`}</p>${newB(W)}<button class="btn lime" data-go="straffe">Ta en ny straffe</button><button class="btn line" data-go="samling">Se samlingen</button></div></div>`},
  profil(){const L=level(S.xp),now=Date.now(),d7=[6,5,4,3,2,1,0].map(i=>{const t=addDays(now,-i);return{t,n:S.logg.filter(x=>day(x.t)===day(t)).length}}),mx=Math.max(1,...d7.map(d=>d.n)),rec=EX.filter(e=>best(e));
   return `<section class="top pad"><div class="row"><span class="av" style="width:84px;height:84px">${avatar(S.ava)}</span><div class="grow"><h1>${esc(S.navn)}</h1><p style="font-weight:600">Nivå ${L.l} · ${S.xp} XP</p></div></div></section>
   <section class="pad"><h2>Siste 7 dager</h2><div class="act">${d7.map(d=>`<div class="${d.n?'':'z'}">${d.n||''}<i style="height:${d.n/mx*84}px"></i>${'søn man tir ons tor fre lør'.split(' ')[new Date(d.t).getDay()]}</div>`).join('')}</div><p class="sm mut" style="margin-top:6px">Antall registreringer per dag</p></section>
-  <section class="pad" style="background:#fff"><h2>${S.bdg.length} av ${DATA.badges.length} badges</h2><div class="bdg">${DATA.badges.map(b=>`<div>${badge(b.id,S.bdg.includes(b.id))}<b>${b.navn}</b><small>${S.bdg.includes(b.id)?'Klart':b.krav}</small></div>`).join('')}</div></section>
+  <section class="pad" style="background:#fff"><h2>${S.bdg.length} av ${DATA.badges.length} badges</h2>${[...new Set(DATA.badges.map(b=>b.type))].map(k=>`<h3 style="margin-top:22px">${k}</h3><div class="bdg">${DATA.badges.filter(b=>b.type===k).map(b=>{const on=S.bdg.includes(b.id),v=Math.min(BV[b.id](),b.maal);return `<div>${badge(b.id,on)}<b>${b.navn}</b><small>${on?'Klart':b.krav+(b.maal>1&&v?`<br><b>${v} av ${b.maal}</b>`:'')}</small></div>`}).join('')}</div>`).join('')}</section>
   <section class="pad"><h2>Rekorder</h2>${rec.length?`<ul class="recs">${rec.map(e=>`<li><span>${e.navn}</span><b>${best(e)}</b></li>`).join('')}</ul>`:'<p style="margin-top:8px">Ingen ennå. Rekordene dine dukker opp her når du registrerer en øvelse.</p>'}</section><details class="test" style="margin-bottom:0"><summary>Om bildene</summary><div><p>Bildene er beskåret og bakgrunnen er fjernet. Bearbeidede bilder med CC BY-SA kan brukes videre med samme lisens. Spillerne er ikke knyttet til appen og har ikke godkjent den.</p>${Object.values(FOTO).map(f=>`<p><b>${f.navn}:</b> ${f.foto?`Foto: ${f.foto}. <a href="${f.lisensUrl}" target="_blank" rel="noopener">${f.lisens}</a>, <a href="${f.kilde}" target="_blank" rel="noopener">kilde</a>`:'fotograf og lisens er ikke lagt inn ennå'}</p>`).join('')}</div></details>${testMenu()}`}
 };
 function thumb(e){const f=FIG[e.id],t=tier(e);return art(e.id,t).replace('-14 8 228 240','-12 14 226 232')}
