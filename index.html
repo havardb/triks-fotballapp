@@ -60,6 +60,7 @@ nav button:focus-visible{outline-color:var(--w);outline-offset:-3px}
 .t2 .art::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,#ffffff38 31%,#ffffff38 40%,transparent 41%,transparent 45%,#ffffff28 46%,#ffffff28 49%,transparent 50%)}
 .t3::after{content:"";position:absolute;inset:-20% -60%;background:linear-gradient(110deg,transparent 42%,#fff9 48%,#ffffffd0 50%,#fff9 52%,transparent 58%);animation:shine 3.4s ease-in-out infinite;pointer-events:none}
 @keyframes shine{0%,35%{transform:translateX(-60%)}85%,100%{transform:translateX(60%)}}
+.t4{background:linear-gradient(135deg,#e0218a,#ffd0e8 35%,#ff5f33 62%,#dcf53a)}.t4 .rec{background:var(--lime)}
 .t0 .ft{background:#3f1a48}.back{background:var(--ink)}
 
 /* felles deler */
@@ -131,6 +132,11 @@ input[type=text]{width:100%;min-height:52px;border:2px solid var(--ink);border-r
 .bdg{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 10px;margin-top:14px;text-align:center}.bdg svg{width:74px;display:block;margin:0 auto 6px}.bdg b{display:block;font-size:14px;line-height:1.2}.bdg small{font-size:13px;line-height:1.25;display:block;color:var(--ink2);margin-top:2px}
 .act{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:132px;margin-top:12px;font-size:13px;font-weight:600;text-align:center}.act div{display:flex;flex-direction:column;justify-content:flex-end}.act i{background:var(--or);border-radius:8px 8px 3px 3px;min-height:4px;margin:2px 0 4px}.act .z i{background:#2b0b3326}
 .recs{list-style:none;margin-top:8px}.recs li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:2px solid #2b0b331a}.recs b{font-family:var(--disp);white-space:nowrap}
+/* straffespark */
+.strf{min-height:100%;background:var(--lime);display:flex;flex-direction:column;gap:14px;padding:6px 18px 20px}.strf p{margin-top:4px;font-weight:500}
+.bane{display:block;width:100%;border-radius:18px}
+.sikt{display:grid}.sikt label{display:flex;justify-content:space-between;font-weight:700}.sikt b{font-family:var(--disp)}.sikt input{width:100%;height:44px;margin:0;accent-color:var(--ink);cursor:pointer}
+.strf>.btn{margin-top:auto}
 details.test{margin:8px 18px 24px;font-size:14px}details.test summary{min-height:44px;display:flex;align-items:center;color:var(--ink2);cursor:pointer;width:max-content}
 details.test div{display:grid;gap:10px}
 </style>
@@ -155,6 +161,18 @@ const DATA={
  {id:'cruyff',navn:'Cruyff-vending',kat:'Finter',krav:[5,10,20],enhet:'vendinger',steg:['Lat som du skal slå ballen.','Dra den bak støttebeinet med innsiden av foten.','Snu kroppen etter og ta ballen med deg.'],kort:'U-svingen'},
  {id:'rull',navn:'Sålerulling',kat:'Finter',krav:[20,40,60],enhet:'rullinger',steg:['Legg sålen lett oppå ballen.','Rull den sidelengs og stopp den med den andre foten.','Rull tilbake. Hver rulling teller.'],kort:'Kjevla'},
  {id:'slalom',navn:'Slalåm mellom 5 gjenstander',kat:'Finter',krav:[3,6,10],enhet:'runder',steg:['Sett ut 5 sko, flasker eller kjegler med én meter mellom.','Før ballen i slalåm fram og tilbake. Det er én runde.','Hold ballen tett, også når du øker farten.'],kort:'Kometen'}
+ ],
+ /* Straffespark: maal er gjennomsnittlig sjanse for mål. Hvert mål gir ett ekstrakort. */
+ straffe:{maal:.6,vinkel:17,fart:[50,120]},
+ ekstra:[
+ {id:'kryss',navn:'Rett i vinkelen',kort:'Krysset'},
+ {id:'chip',navn:'Lett chip midt i mål',kort:'Lobben'},
+ {id:'kanon',navn:'Full kraft',kort:'Kanonen'},
+ {id:'stolpe',navn:'Via stolpen og inn',kort:'Stang inn'},
+ {id:'iskald',navn:'Rolig fra elleve meter',kort:'Iskald'},
+ {id:'nett',navn:'Så det synger i nota',kort:'Nettsus'},
+ {id:'lurt',navn:'Keeper gikk feil vei',kort:'Luringen'},
+ {id:'helt',navn:'Avgjør på overtid',kort:'Matchvinner'}
  ],
  badges:[
  {id:'start',navn:'Første økt',krav:'Registrer én øvelse'},
@@ -240,14 +258,15 @@ function art(id,t,tegn){
  const P=!tegn&&FOTO[id],f=FIG[id],lock=!t,bg=lock?'#7a5482':f.bg[0],c=lock?'#8c6794':f.bg[1];
  const cones=id==='slalom'?[[28,1],[196,.8]].map(([x])=>`<path d="M${x-13} 238L${x} 200 ${x+13} 238z" fill="${lock?'#3a1443':'#3f7bff'}"/><path d="M${x-7} 221h14l-3-9h-8z" fill="${lock?'#3a1443':'#fff'}"/>`).join(''):'';
  return `<svg viewBox="-14 8 228 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect x="-30" width="260" height="280" fill="${bg}"/><g transform="translate(-20 -20) scale(1.2)">${motif(f.m,c)}</g>${t===3?`<polygon points="${star(100,130,170,74,14)}" fill="#ffd834"/><polygon points="${star(100,130,112,60,14)}" fill="#fff3a8"/>`:''}<g ${f.fl?'transform="matrix(-1 0 0 1 200 0)"':''}><rect x="-30" y="233" width="260" height="50" fill="${lock?'#5f3a67':dark(f.bg[0],.8)}"/>${cones}${P?'':`<ellipse cx="${f.p[2][0]}" cy="240" rx="54" ry="6" fill="#2b0b3340"/>${fig(f,lock?'#3a1443':'')}`}</g>${P?`<image href="${P.src}" x="${P.x}" y="${248-P.h}" width="${P.b}" height="${P.h}" ${lock?'style="filter:brightness(0) opacity(.62)"':''}/>`:''}</svg>`}
-const card=(e,t,n,cls='')=>`<span class="card t${t} ${cls}"><span class="art">${art(e.id,t)}</span>${t?`<span class="lv">${DATA.nivaer[t]}</span>`:''}<span class="ft"><span><span class="nm">${t?e.kort:'Låst kort'}</span><span class="ex">${e.navn}</span></span>${t?`<span class="rec">${n}</span>`:''}</span></span>`;
+/* t: 0 låst, 1-3 bronse til gull, 4 ekstrakort */
+const card=(e,t,n,cls='')=>`<span class="card t${t} ${cls}"><span class="art">${art(e.id,t)}</span>${t?`<span class="lv">${t>3?'Ekstra':DATA.nivaer[t]}</span>`:''}<span class="ft"><span><span class="nm">${t?e.kort:'Låst kort'}</span><span class="ex">${e.navn}</span></span>${t?`<span class="rec">${n}</span>`:''}</span></span>`;
 const backCard=()=>`<span class="card back"><span class="art" style="background:#ff5f33"><svg viewBox="0 0 200 280" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><polygon points="${star(100,140,230,90,12)}" fill="#dcf53a"/><circle cx="100" cy="140" r="62" fill="#2b0b33"/><g transform="translate(100 140) scale(2.900)">${ball(0,0)}</g></svg></span></span>`;
 const avatar=i=>`<svg viewBox="58 16 84 84" aria-hidden="true">${fig({...AVA[i]||AVA[0],so:'#fff',bg:['#fff'],p:[[100,56],[100,85],[100,146],[[70,124],[70,150]],[[130,124],[130,150]],[[90,190],[90,230],[96,236]],[[110,190],[110,230],[116,236]],null]})}</svg>`;
 const BI={start:'<g transform="translate(40 40) scale(1.350)">@@</g>',fem:'<text x="40" y="54" text-anchor="middle" font-family="Anybody,Arial Black" font-weight="900" font-size="40">5</text>',rekord:'<path d="M40 18L60 40H48V60H32V40H20z"/>',svak:'<path d="M24 20H40V38Q58 42 62 50V58H22z"/><path d="M26 58v5M36 58v5M48 58v5M58 58v5" stroke="currentColor" stroke-width="4"/>',uke:'<circle cx="22" cy="42" r="8"/><circle cx="40" cy="42" r="8"/><circle cx="58" cy="42" r="8"/>',halv:'<rect x="20" y="20" width="18" height="40" rx="4"/><rect x="43" y="21.500" width="16" height="37" rx="4" fill="none" stroke="currentColor" stroke-width="3"/>'};
 const badge=(id,on)=>`<svg viewBox="0 0 80 80" aria-hidden="true" style="color:${on?'#2b0b33':'#8a6b90'}" fill="currentColor"><polygon points="${star(40,40,39,33,12)}" fill="${on?'#ffc91f':'#efc3e2'}"/>${BI[id].replace('@@',on?ball(0,0):ball(0,0,'#8a6b90'))}</svg>`;
 
 /* ---------- TILSTAND ---------- */
-const KEY='triks-v1',fresh=()=>({navn:'',ava:0,best:{},xp:0,logg:[],bdg:[]});
+const KEY='triks-v1',fresh=()=>({navn:'',ava:0,best:{},xp:0,logg:[],bdg:[],ekstra:{}});
 let S=fresh(),view='',canSave=true,filter='Alle',R=null,tick=0,first=true,formAva=0;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){canSave=false}};
 const day=t=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -274,6 +293,71 @@ function register(id,n,t=Date.now()){
  return{id,n,t0,t1,rec,parts,xp,nb,up:level(S.xp).l>l0?level(S.xp).l:0,snap};
 }
 
+/* Figurer til ekstrakortene: positur fra en øvelse, eget utseende */
+[['kryss','svak',['#3f7bff','#dcf53a'],6,S4,'afro','#1c0f0c','#fff','#e0218a','#e0218a'],
+ ['chip','triks',['#ffd83a','#ff8fc7'],1,S5,'long','#a3441c','#3f7bff','#fff','#3f7bff'],
+ ['kanon','demp',['#e0218a','#ffb800'],2,S3,'flat','#1a0d0a','#dcf53a','#2b0b33','#fff'],
+ ['stolpe','vegg',['#12a594','#dcf53a'],3,S1,'bun','#5b3218','#ff5f33','#fff','#2b0b33'],
+ ['iskald','innside',['#9ad4ff','#fff'],4,S2,'hijab','#3f7bff','#2b0b33','#fff','#3f7bff'],
+ ['nett','over',['#b7e33b','#2f9e6e'],5,S5,'curls','#d98a2b','#e0218a','#fff','#e0218a'],
+ ['lurt','cruyff',['#ff8fc7','#e0218a'],0,S4,'locs','#24120f','#dcf53a','#3f7bff','#fff'],
+ ['helt','lar',['#ff5f33','#ffd834'],2,S1,'pony','#17131c','#fff','#2b0b33','#dcf53a']
+].forEach(([id,pos,bg,m,sk,h,hc,sh,st,so])=>FIG[id]={...FIG[pos],blade:0,bg,m,sk,h,hc,sh,st,so});
+
+/* ---------- STRAFFESPARK ---------- */
+/* a: vinkel -1..1, v: fart 0..1. Valget flytter sjansen litt, men snittet over alle valg er DATA.straffe.maal. */
+const EK=DATA.ekstra,antEk=()=>EK.filter(e=>S.ekstra[e.id]).length;
+let skudd={a:0,v:.5},W=null;
+const sjanse=(a,v)=>DATA.straffe.maal+.02-.45*((Math.abs(a)+v)/2-.55)**2;
+function utfall(a,v){
+ if(Math.random()<sjanse(a,v))return 'maal';
+ return Math.random()<.75*Math.max(0,Math.max(Math.abs(a),v)*2-1)?(Math.abs(a)>=v?'utenfor':'over'):'redning';
+}
+function nyttKort(){
+ const l=EK.filter(e=>!S.ekstra[e.id]),v=l.length?l:EK,e=v[Math.floor(Math.random()*v.length)];
+ S.ekstra[e.id]=(S.ekstra[e.id]||0)+1;R=null; /* R=null: «Angre» på en øvelse skal ikke kunne slette kortet */
+ return W={id:e.id,ny:!!l.length};
+}
+const sikte=(a,v)=>[180+a*116,158-v*92];
+const KP={sk:S3,h:'buzz',hc:'#1a0d0a',sh:'#dcf53a',st:'#2b0b33',so:'#dcf53a',bg:['#fff']};
+const keeper=(ba,fa)=>`<g transform="translate(-100 -140)">${fig({...KP,p:[[100,50],[100,82],[100,140],ba,fa,[[84,186],[80,230],[70,237]],[[116,186],[120,230],[134,237]],null]})}${blob(...ba[1],10,'#fff')+blob(...fa[1],10,'#fff')}</g>`;
+const flytt=(x,y,g,s)=>`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${g.toFixed(1)}deg) scale(${s})`;
+const bane=()=>`<svg class="bane" viewBox="0 0 360 300" aria-hidden="true"><rect width="360" height="172" fill="#3f7bff"/><g fill="#8fb4ff">${[0,1,2].map(y=>Array.from({length:13},(_,x)=>`<circle cx="${x*30+(y%2)*15}" cy="${y*26+8}" r="9"/>`).join('')).join('')}</g><rect y="168" width="360" height="132" fill="#2f9e6e"/><path d="M0 200H360V232H0zM0 268H360V300H0z" fill="#38ab79"/>
+ <rect x="50" y="50" width="260" height="120" fill="#2b0b3370"/><path d="${Array.from({length:12},(_,i)=>`M${70+i*20} 50V170`).join('')}${Array.from({length:5},(_,i)=>`M50 ${70+i*20}H310`).join('')}" stroke="#ffffff70" stroke-width="1.5"/><path d="M50 172V50H310V172" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>
+ <g id="ks" style="transform:${flytt(180,123.5,0,.5)}">${keeper([[62,104],[44,72]],[[138,104],[156,72]])}</g><g id="kd" hidden style="transform:${flytt(180,123.5,0,.5)}">${keeper([[78,46],[90,14]],[[122,46],[110,14]])}</g>
+ <ellipse cx="180" cy="274" rx="20" ry="5" fill="#2b0b3340"/><line id="sl" stroke="#dcf53a" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 9"/><circle id="sm" r="11" fill="none" stroke="#dcf53a" stroke-width="4"/><g id="bl" style="transform:${flytt(180,258,0,1.1)}">${ball(0,0)}</g></svg>`;
+const vTekst=a=>{const g=Math.round(a*DATA.straffe.vinkel);return g?`${Math.abs(g)}° ${g<0?'venstre':'høyre'}`:'Rett fram'};
+const fTekst=v=>{const [l,h]=DATA.straffe.fart;return Math.round(l+v*(h-l))+' km/t'};
+function siktOpp(){
+ const {a,v}=skudd,[x,y]=sikte(a,v);
+ for(const [id,s] of [['va',vTekst(a)],['fa',fTekst(v)]]){$('#'+id).setAttribute('aria-valuetext',s);$('#'+id+'t').textContent=s}
+ const sl=$('#sl'),sm=$('#sm');Object.entries({x1:180,y1:236,x2:x,y2:y+13}).forEach(([k,n])=>sl.setAttribute(k,n));sm.setAttribute('cx',x);sm.setAttribute('cy',y);
+}
+function skyt(){
+ const {a,v}=skudd,u=utfall(a,v),side=a<0||(!a&&Math.random()<.5)?-1:1,ms=900-v*500;
+ let [x,y]=sikte(a,v);
+ if(u==='utenfor')x=180+side*156;if(u==='over')y=20;
+ if(u==='maal'){nyttKort();save()}
+ main.querySelectorAll('.sikt input,#sk').forEach(e=>e.disabled=true);$('#sl').style.display=$('#sm').style.display='none';
+ $('#st').textContent='Skuddet går …';
+ /* Keeper: rett på ballen ved redning, ellers til motsatt side */
+ const ks=$('#ks'),kd=$('#kd'),bl=$('#bl');
+ [ks,kd,bl].forEach(e=>e.style.transition=`transform ${ms}ms ${e===bl?'cubic-bezier(.2,.6,.4,1)':'ease-out'}`);
+ if(u==='redning'&&Math.abs(a)<.3)ks.style.transform=flytt(x,123.5,0,.5);
+ else{
+  const kx=u==='redning'?x:180-side*(70+Math.random()*40),ky=u==='redning'?y:80+Math.random()*60,ks2=kx<180?-1:1;
+  const g=Math.max(Math.abs(kx-180)/116*80,Math.acos(Math.max(-.3,Math.min(1,(150-ky)/63)))*180/Math.PI),w=g*Math.PI/180;
+  ks.setAttribute('hidden','');kd.removeAttribute('hidden');kd.getBoundingClientRect();
+  kd.style.transform=flytt(kx-ks2*63*Math.sin(w),ky+63*Math.cos(w),ks2*g,.5);
+ }
+ bl.getBoundingClientRect();bl.style.transform=flytt(x,y,side*540,.62);
+ tick=setTimeout(()=>{
+  $('#st').textContent={maal:'Mål!',redning:'Keeper tok den',utenfor:'Utenfor',over:'Over mål'}[u];
+  $('#su').textContent=u==='maal'?'Du har vunnet et ekstra kort.':'Prøv en ny vinkel eller en annen fart.';
+  const b=$('#sk');b.disabled=false;b.textContent=u==='maal'?'Hent kortet':'Skyt igjen';delete b.dataset.do;b.dataset.go=u==='maal'?'vunnet':'straffe';b.focus({preventScroll:true});
+ },ms+250);
+}
+
 /* ---------- SKJERMER ---------- */
 const $=s=>document.querySelector(s),main=$('#main'),nav=$('#nav');
 const IC={hjem:'<path d="M4 11L12 4l8 7v9h-6v-6h-4v6H4z"/>',ovelser:'<circle cx="12" cy="12" r="9"/><path d="M12 8l4 3-1.500 5h-5L8 11zM12 3v5M20.500 9.500L16 11M17.500 19l-3-3M6.500 19l3-3M3.500 9.500L8 11"/>',samling:'<rect x="9" y="3" width="11" height="15" rx="2"/><path d="M6 6.500L4 7l3 14 9-1.500"/>',profil:'<circle cx="12" cy="8" r="4.500"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>'};
@@ -287,6 +371,7 @@ const xpRow=r=>`<div class="xp">${r.parts.map(p=>`<span>${p[0]} +${p[1]}</span>`
 const newB=r=>r.nb.map(id=>{const b=DATA.badges.find(b=>b.id===id);return `<div class="nb">${badge(id,1)}<span><b>Ny badge: ${b.navn}</b><br><span class="sm">${b.krav}</span></span></div>`}).join('')+(r.up?`<div class="nb"><span class="num" style="font-size:40px;width:52px;text-align:center">${r.up}</span><b>Du er på nivå ${r.up}</b></div>`:'');
 const testMenu=()=>`<details class="test"><summary>Testmeny</summary><div><button class="btn line" data-do="demo">Fyll med eksempeldata</button><button class="btn line" data-do="reset">Nullstill</button><p>${canSave?'Fremgangen lagres bare i denne nettleseren.':'Lagring er blokkert her. Fremgangen forsvinner når du lukker siden.'}</p></div></details>`;
 
+const konfetti=()=>{const col=['#dcf53a','#ff5f33','#f9d7ee','#ffd834'];return `<div class="conf" aria-hidden="true">${Array.from({length:26},(_,i)=>`<i style="background:${col[i%4]};--x:${Math.round(Math.sin(i*2.4)*(120+i*5))}px;--y:${Math.round(Math.cos(i*2.4)*(130+i*6))}px"></i>`).join('')}</div>`};
 const V={
  start(){return `<div class="wel"><div class="fan" aria-hidden="true">${card(ex('lar'),1,14)}${card(ex('innside'),2,54)}${card(ex('slalom'),3,11)}</div>
  <form id="wf" autocomplete="off"><div><h1>Triks</h1><p style="margin-top:6px">Gjør øvelser på ordentlig. Fyll kortsamlingen.</p></div>
@@ -298,7 +383,8 @@ const V={
   return `<section class="hero"><div class="row"><span class="av">${avatar(S.ava)}</span><div class="grow"><div class="row" style="justify-content:space-between"><b>${esc(S.navn)}</b><b class="sm">Nivå ${L.l}</b></div>${bar(L.x/L.need,`${L.x} av ${L.need} XP`)}<span class="sm">${L.need-L.x} XP til nivå ${L.l+1}</span></div></div>
   ${e?`<div class="next">${card(e,tier(e),best(e))}<div><h1>${ny?'Ta ditt første kort':left(e)}</h1><p>${ny?`Klarer du ${target(e)} triks?`:e.navn}</p><button class="btn" data-go="r-${e.id}">${ny?'Prøv nå':'Prøv igjen'}</button></div></div>`:`<div class="next">${card(EX[0],3,best(EX[0]))}<div><h1>Samlingen er gull</h1><p>Nå er det bare rekordene igjen.</p><button class="btn" data-go="profil">Se rekordene</button></div></div>`}</section>
   <section class="day"><div class="row"><span class="th" style="background:#fff">${thumb(d)}</span><div class="grow"><h2>Dagens utfordring</h2><p>${d.navn}: ${tier(d)>2?`slå ${best(d)}`:`${target(d)} ${d.enhet}`}</p></div></div><button class="btn" data-go="o-${d.id}">${gjort?'Gjort i dag. Ta en til?':'Ta utfordringen'}</button></section>
-  <section class="pad"><h2>${on>=DATA.ukesmal?'Ukesmålet er nådd':`${on} av ${DATA.ukesmal} aktive dager`}</h2><div class="wk">${wk.map((t,i)=>`<span class="${days.has(day(t))?'on':''} ${day(t)===day(now)?'now':''}"><i></i>${'man tir ons tor fre lør søn'.split(' ')[i]}</span>`).join('')}</div><p class="sm" style="margin-top:12px">Hviledager er en del av treningen. Du mister ingenting på å ta fri.</p></section>`},
+  <section class="pad"><h2>${on>=DATA.ukesmal?'Ukesmålet er nådd':`${on} av ${DATA.ukesmal} aktive dager`}</h2><div class="wk">${wk.map((t,i)=>`<span class="${days.has(day(t))?'on':''} ${day(t)===day(now)?'now':''}"><i></i>${'man tir ons tor fre lør søn'.split(' ')[i]}</span>`).join('')}</div><p class="sm" style="margin-top:12px">Hviledager er en del av treningen. Du mister ingenting på å ta fri.</p></section>
+  <section class="day" style="background:var(--or)"><div><h2>Straffespark</h2><p>Lur keeperen og vinn et ekstra kort. Du har ${antEk()} av ${EK.length}.</p></div><button class="btn" data-go="straffe">Ta en straffe</button></section>`},
  ovelser(){const k=['Alle',...new Set(EX.map(e=>e.kat))];return `<section class="top pad"><h1>Øvelser</h1><div class="chips" role="group" aria-label="Filter">${k.map(x=>`<button data-f="${x}" aria-pressed="${x===filter}">${x}</button>`).join('')}</div></section><ul class="list">${EX.filter(e=>filter==='Alle'||e.kat===filter).map(e=>`<li><button data-go="o-${e.id}"><span class="th">${thumb(e)}</span><span><h3>${e.navn}</h3><span class="sm mut">${left(e)}</span></span>${pips(tier(e))}</button></li>`).join('')}</ul>`},
  o(id){const e=ex(id);return `<div class="det"><section class="top">${back('ovelser','Øvelser')}${card(e,tier(e),best(e))}</section><section class="pad" style="display:grid;gap:22px"><div><h1 style="font-size:30px">${e.navn}</h1><p style="margin-top:8px;font-weight:600">${best(e)?`Rekorden din: ${best(e)} ${e.enhet}. `:''}${tier(e)>2?'Alle nivåer er klare.':left(e)+'.'}</p></div>${track(e)}<div><div class="row" style="justify-content:space-between"><h2>Slik gjør du</h2>${FOTO[id]?`<span class="th" style="width:104px;height:104px">${art(id,1,1)}</span>`:''}</div><ol class="steps">${e.steg.map(s=>`<li>${s}</li>`).join('')}</ol></div></section><div class="stick"><button class="btn" data-go="r-${e.id}">Registrer</button></div></div>`},
  r(id){const e=ex(id);return `<div class="reg">${back('o-'+id,'Tilbake')}<h1 style="font-size:28px">${e.navn}</h1><p style="margin-top:4px;font-weight:500">${tier(e)>2?`Rekorden er ${best(e)}`:`${DATA.nivaer[tier(e)+1]} på ${target(e)}`}</p>
@@ -306,12 +392,19 @@ const V={
  <div class="cnt"><label for="n" style="text-align:center;font-weight:700;font-size:18px">Ærlig talt, hvor mange ble det?</label><div class="big"><button data-add="-1" aria-label="Én færre">−</button><input id="n" type="number" inputmode="numeric" min="0" max="999" value="0"><button data-add="1" aria-label="Én mer">+</button></div><div class="quick"><button data-add="5">+5</button><button data-add="10">+10</button><button data-do="null">Nullstill</button></div></div>
  <button class="btn" id="ok" data-do="reg" disabled>Lagre resultatet</button></div>`},
  res(){const r=R,e=ex(r.id),undo=`<button class="link" data-do="undo">Skrev du feil? Angre</button>`;
-  if(r.t1>r.t0){const col=['#dcf53a','#ff5f33','#f9d7ee','#ffd834'];return `<div class="rew"><h1 class="bef">Du klarte ${r.n}!</h1><h1 class="aft"></h1>
-  <button class="flip" data-do="flip" aria-label="Åpne kortet"><span>${r.t0?card(e,r.t0,JSON.parse(r.snap).best[r.id]):backCard()}${card(e,r.t1,best(e),'front')}</span></button><div class="conf" aria-hidden="true">${Array.from({length:26},(_,i)=>`<i style="background:${col[i%4]};--x:${Math.round(Math.sin(i*2.4)*(120+i*5))}px;--y:${Math.round(Math.cos(i*2.4)*(130+i*6))}px"></i>`).join('')}</div>
+  if(r.t1>r.t0){return `<div class="rew"><h1 class="bef">Du klarte ${r.n}!</h1><h1 class="aft"></h1>
+  <button class="flip" data-do="flip" aria-label="Åpne kortet"><span>${r.t0?card(e,r.t0,JSON.parse(r.snap).best[r.id]):backCard()}${card(e,r.t1,best(e),'front')}</span></button>${konfetti()}
   <div class="bef" style="width:100%;margin-top:auto"><button class="btn lime" data-do="flip">${r.t0?'Oppgrader kortet':'Åpne kortet'}</button></div>
   <div class="aft">${xpRow(r)}${newB(r)}${r.t1<3?`<p>${left(e)}.</p>`:''}<button class="btn lime" data-go="${r.t1<3?'r-'+e.id:'ovelser'}">${r.t1<3?`Prøv neste nivå: ${DATA.nivaer[r.t1+1].toLowerCase()}`:'Velg en ny øvelse'}</button><button class="btn line" data-go="samling">Se samlingen</button>${undo}</div></div>`}
   return `<div class="miss"><p style="font-weight:600">${e.navn}</p><div><div class="num huge">${r.n}</div><h1>${r.rec?'Ny rekord!':'Bra jobba!'}</h1><p style="margin-top:8px;font-size:18px;font-weight:600">${tier(e)>2?`Rekorden din er ${best(e)}.`:left(e)+'.'}</p></div>${track(e)}${xpRow(r)}${newB(r)}<div style="margin-top:auto;display:grid;gap:10px;justify-items:center"><button class="btn" data-go="r-${e.id}">Prøv igjen</button><button class="btn line" data-go="hjem">Ferdig for nå</button>${undo}</div></div>`},
- samling(){return `<section class="top pad"><h1>${cards()} av ${EX.length} kort</h1><p style="margin:6px 0 12px;font-weight:500">Trykk på et kort for å se hva som skal til.</p>${bar(cards()/EX.length,`${cards()} av ${EX.length} kort`)}</section><section class="pad grid">${EX.map(e=>`<button data-go="o-${e.id}">${card(e,tier(e),best(e))}<span class="need">${tier(e)>2?'Høyeste nivå':`${DATA.nivaer[tier(e)+1]}: ${target(e)} ${e.enhet}${e.sek?` på ${e.sek} sek`:''}`}</span></button>`).join('')}</section>`},
+ samling(){return `<section class="top pad"><h1>${cards()} av ${EX.length} kort</h1><p style="margin:6px 0 12px;font-weight:500">Trykk på et kort for å se hva som skal til.</p>${bar(cards()/EX.length,`${cards()} av ${EX.length} kort`)}</section><section class="pad grid">${EX.map(e=>`<button data-go="o-${e.id}">${card(e,tier(e),best(e))}<span class="need">${tier(e)>2?'Høyeste nivå':`${DATA.nivaer[tier(e)+1]}: ${target(e)} ${e.enhet}${e.sek?` på ${e.sek} sek`:''}`}</span></button>`).join('')}</section><section class="top pad"><h2>${antEk()} av ${EK.length} ekstrakort</h2><p style="margin:6px 0 14px;font-weight:500">Du vinner dem ved å score på straffespark.</p><button class="btn" data-go="straffe">Ta en straffe</button></section><section class="pad grid">${EK.map(e=>`<div>${card(e,S.ekstra[e.id]?4:0,'×'+S.ekstra[e.id])}</div>`).join('')}</section>`},
+ straffe(){return `<div class="strf">${back('hjem','Hjem')}<div role="status"><h1 id="st">Straffespark</h1><p id="su">Velg vinkel og fart. Mål gir et ekstra kort.</p></div>${bane()}
+ <div class="sikt"><label for="va">Vinkel<b id="vat"></b></label><input type="range" id="va" min="-100" max="100" step="5" value="${Math.round(skudd.a*100)}"><label for="fa">Fart<b id="fat"></b></label><input type="range" id="fa" min="0" max="100" step="5" value="${Math.round(skudd.v*100)}"></div>
+ <button class="btn" id="sk" data-do="skyt">Skyt</button></div>`},
+ vunnet(){const e=EK.find(e=>e.id===W.id),n=S.ekstra[e.id];return `<div class="rew"><h1 class="bef">Mål! Du vant et kort</h1><h1 class="aft"></h1>
+  <button class="flip" data-do="flip" aria-label="Åpne kortet"><span>${backCard()}${card(e,4,'×'+n,'front')}</span></button>${konfetti()}
+  <div class="bef" style="width:100%;margin-top:auto"><button class="btn lime" data-do="flip">Åpne kortet</button></div>
+  <div class="aft"><p>${W.ny?`Nytt ekstrakort! Du har ${antEk()} av ${EK.length}.`:`Du har nå ${n} av dette kortet.`}</p><button class="btn lime" data-go="straffe">Ta en ny straffe</button><button class="btn line" data-go="samling">Se samlingen</button></div></div>`},
  profil(){const L=level(S.xp),now=Date.now(),d7=[6,5,4,3,2,1,0].map(i=>{const t=addDays(now,-i);return{t,n:S.logg.filter(x=>day(x.t)===day(t)).length}}),mx=Math.max(1,...d7.map(d=>d.n)),rec=EX.filter(e=>best(e));
   return `<section class="top pad"><div class="row"><span class="av" style="width:84px;height:84px">${avatar(S.ava)}</span><div class="grow"><h1>${esc(S.navn)}</h1><p style="font-weight:600">Nivå ${L.l} · ${S.xp} XP</p></div></div></section>
   <section class="pad"><h2>Siste 7 dager</h2><div class="act">${d7.map(d=>`<div class="${d.n?'':'z'}">${d.n||''}<i style="height:${d.n/mx*84}px"></i>${'søn man tir ons tor fre lør'.split(' ')[new Date(d.t).getDay()]}</div>`).join('')}</div><p class="sm mut" style="margin-top:6px">Antall registreringer per dag</p></section>
@@ -324,10 +417,11 @@ function thumb(e){const f=FIG[e.id],t=tier(e);return art(e.id,t).replace('-14 8 
 function show(v){
  clearInterval(tick);
  const [k,id]=v.split('-');
- if(!S.navn)v='start';else if(v==='start'||!V[k]||(id&&!ex(id))||((k==='o'||k==='r')&&!id)||(v==='res'&&!R))v='hjem';
+ if(!S.navn)v='start';else if(v==='start'||!V[k]||(id&&!ex(id))||((k==='o'||k==='r')&&!id)||(v==='res'&&!R)||(v==='vunnet'&&!W))v='hjem';
  view=v;const [a,b]=v.split('-');
  main.innerHTML=V[a](b);main.scrollTop=0;
- nav.hidden=['start','r','res'].includes(a);
+ nav.hidden=['start','r','res','straffe','vunnet'].includes(a);
+ if(a==='straffe')siktOpp();
  const cur=a==='o'?'ovelser':a;
  nav.innerHTML=TABS.map(([i,l])=>`<button data-go="${i}" ${i===cur?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[i]}</svg>${l}</button>`).join('');
  if(!first)main.focus({preventScroll:true});first=false;
@@ -353,17 +447,17 @@ function demo(){
 }
 const DO={
  reg(){const n=cnt();if(!n)return;R=register(view.split('-')[1],n);save();show('res');try{history.replaceState(null,'','#res')}catch(e){}},
- flip(){const r=$('.rew');if(r.classList.contains('open'))return;r.classList.add('open');const e=ex(R.id);r.querySelector('h1.aft').textContent=`${e.kort} i ${DATA.nivaer[R.t1].toLowerCase()}!`;$('.flip').setAttribute('aria-label',`${e.kort}, ${DATA.nivaer[R.t1]}`)},
+ flip(){const r=$('.rew');if(r.classList.contains('open'))return;r.classList.add('open');const vu=view==='vunnet',e=vu?EK.find(e=>e.id===W.id):ex(R.id);r.querySelector('h1.aft').textContent=vu?`${e.kort}!`:`${e.kort} i ${DATA.nivaer[R.t1].toLowerCase()}!`;$('.flip').setAttribute('aria-label',`${e.kort}, ${vu?'ekstrakort':DATA.nivaer[R.t1]}`)},
  undo(){S=JSON.parse(R.snap);const id=R.id;R=null;save();go('r-'+id)},
- timer,null(){setN(0)},
- demo(){demo();save();go('hjem')},
- reset(b){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Sikker? Trykk én gang til';return}S=fresh();R=null;formAva=0;save();go('start')}
+ timer,skyt,null(){setN(0)},
+ demo(){demo();R=W=null;save();go('hjem')},
+ reset(b){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Sikker? Trykk én gang til';return}S=fresh();R=W=null;formAva=0;save();go('start')}
 };
 $('#app').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.go)go(d.go);else if(d.do)DO[d.do](b);else if(d.add)setN(cnt()+ +d.add);
  else if(d.f){filter=d.f;const y=main.scrollTop;show('ovelser');main.scrollTop=y;main.querySelector(`[data-f="${filter}"]`).focus()}
  else if(d.ava){formAva=+d.ava;main.querySelectorAll('[data-ava]').forEach(x=>x.setAttribute('aria-pressed',x===b))}});
-main.addEventListener('input',e=>{if(e.target.id==='n')$('#ok').disabled=!cnt()});
+main.addEventListener('input',e=>{const i=e.target;if(i.id==='n')$('#ok').disabled=!cnt();else if(i.id==='va'||i.id==='fa'){skudd[i.id==='va'?'a':'v']=i.value/100;siktOpp()}});
 main.addEventListener('focusin',e=>{if(e.target.id==='n')e.target.select()});
 main.addEventListener('keydown',e=>{if(e.target.id==='n'&&e.key==='Enter')DO.reg()});
 main.addEventListener('submit',e=>{e.preventDefault();S.navn=$('#nick').value.trim()||'Spiller';S.ava=formAva;save();go('hjem')});

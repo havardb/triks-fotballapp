@@ -21,13 +21,15 @@ Appen publiseres med GitHub Pages fra `main`, på https://havardb.github.io/trik
 
 ## Arkitektur
 
-Skriptet i `index.html` er delt med kommentarbannere: INNHOLD, FIGURER, SKJERMER, NAVIGASJON og START.
+Skriptet i `index.html` er delt med kommentarbannere: INNHOLD, FIGURER, STRAFFESPARK, SKJERMER, NAVIGASJON og START.
 
 **Innhold og regler:** `DATA` har øvelser, grenser, XP og badges. `krav` er `[bronse, sølv, gull]`, og `sek` gir øvelsen nedtelling.
 
-**Tilstand:** `S` (`navn, ava, best, xp, logg, bdg`) lagres i `localStorage` under `triks-v1`. Kortnivå lagres ikke, men regnes ut fra `best` og `krav` i `tier()`. Endrer du `krav`, endres derfor også kort brukeren allerede har. Nye felter i `S` må få standardverdi i `fresh()`, som flettes med lagrede data ved oppstart.
+**Tilstand:** `S` (`navn, ava, best, xp, logg, bdg, ekstra`) lagres i `localStorage` under `triks-v1`. Kortnivå lagres ikke, men regnes ut fra `best` og `krav` i `tier()`. Endrer du `krav`, endres derfor også kort brukeren allerede har. Nye felter i `S` må få standardverdi i `fresh()`, som flettes med lagrede data ved oppstart.
 
 **Registrering:** `register()` er eneste sted som deler ut XP, rekorder og badges. Den legger et øyeblikksbilde av `S` i resultatet `R`, som brukes av «Angre» og av kortoppgraderingen.
+
+**Straffespark:** Brukeren velger vinkel og fart, og `utfall()` trekker resultatet før animasjonen starter. `sjanse()` gir ca. 60 % mål i snitt over alle valg (48–62 % for enkeltvalg). Mål gir et kort fra `DATA.ekstra`, først de brukeren mangler, deretter dubletter. Antallet lagres i `S.ekstra`. Ekstrakort gir ikke XP og teller ikke med i de 12 øvelseskortene. `nyttKort()` nullstiller `R`, ellers kunne «Angre» slettet kortet.
 
 **Skjermer:** `V` har én funksjon per skjerm som returnerer en HTML-streng. `show()` bytter ut hele `#main`, og `go()` oppdaterer også URL-hashen. Ruter er `skjerm` eller `skjerm-øvelseId`:
 
@@ -38,6 +40,8 @@ Skriptet i `index.html` er delt med kommentarbannere: INNHOLD, FIGURER, SKJERMER
 | `o-<id>` | Øvelsesdetaljer |
 | `r-<id>` | Registrering |
 | `res` | Resultat, krever `R` |
+| `straffe` | Straffespark |
+| `vunnet` | Åpne vunnet ekstrakort, krever `W` |
 
 **Hendelser:** Klikk håndteres samlet på `#app` via data-attributter på `<button>`: `data-go` (naviger), `data-do` (handling i `DO`), `data-add`, `data-f` (filter) og `data-ava`. Ikke legg lyttere på elementer inne i skjermene, siden de forsvinner ved neste rendring.
 
