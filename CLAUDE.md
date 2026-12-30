@@ -1,0 +1,62 @@
+# CLAUDE.md
+
+Veiledning for Claude Code (claude.ai/code) i dette repoet.
+
+## Hva dette er
+
+Triks er en klikkbar mobilprototype av en fotballapp for ungdom. Brukeren gjør en øvelse på ordentlig, registrerer resultatet selv og får samlekort i bronse, sølv og gull, pluss XP, badges og et ukesmål.
+
+Alt ligger i `index.html` (HTML, CSS og vanilla JS) og `img/` (fire spillerfoto). Det finnes ingen byggesteg, avhengigheter, backend, linter eller tester. Eneste eksterne ressurs er Google Fonts (Anybody og Onest).
+
+## Kjøre og teste
+
+```sh
+python3 -m http.server 8000   # åpne http://localhost:8000
+```
+
+- Test i mobilbredde. Fra 560px og opp vises appen i en telefonramme.
+- «Testmeny» nederst på velkomstskjermen og profilen kan fylle inn eksempeldata eller nullstille. Eksempeldata erstatter lagret framgang.
+
+## Arkitektur
+
+Skriptet i `index.html` er delt med kommentarbannere: INNHOLD, FIGURER, SKJERMER, NAVIGASJON og START.
+
+**Innhold og regler:** `DATA` har øvelser, grenser, XP og badges. `krav` er `[bronse, sølv, gull]`, og `sek` gir øvelsen nedtelling.
+
+**Tilstand:** `S` (`navn, ava, best, xp, logg, bdg`) lagres i `localStorage` under `triks-v1`. Kortnivå lagres ikke, men regnes ut fra `best` og `krav` i `tier()`. Endrer du `krav`, endres derfor også kort brukeren allerede har. Nye felter i `S` må få standardverdi i `fresh()`, som flettes med lagrede data ved oppstart.
+
+**Registrering:** `register()` er eneste sted som deler ut XP, rekorder og badges. Den legger et øyeblikksbilde av `S` i resultatet `R`, som brukes av «Angre» og av kortoppgraderingen.
+
+**Skjermer:** `V` har én funksjon per skjerm som returnerer en HTML-streng. `show()` bytter ut hele `#main`, og `go()` oppdaterer også URL-hashen. Ruter er `skjerm` eller `skjerm-øvelseId`:
+
+| Rute | Skjerm |
+|---|---|
+| `start` | Velkomst, vises alltid når navn mangler |
+| `hjem`, `ovelser`, `samling`, `profil` | Fanene i menyen |
+| `o-<id>` | Øvelsesdetaljer |
+| `r-<id>` | Registrering |
+| `res` | Resultat, krever `R` |
+
+**Hendelser:** Klikk håndteres samlet på `#app` via data-attributter på `<button>`: `data-go` (naviger), `data-do` (handling i `DO`), `data-add`, `data-f` (filter) og `data-ava`. Ikke legg lyttere på elementer inne i skjermene, siden de forsvinner ved neste rendring.
+
+**Grafikk:** `art()` tegner kortene som SVG. Hver øvelse har en figur i `FIG`, der `p` er leddposisjoner i rekkefølgen gitt i kommentaren over. Øvelser i `FOTO` viser foto på kortet i stedet, mens den tegnede figuren fortsatt brukes ved «Slik gjør du».
+
+`window.claude?.hot` i START bevarer tilstanden når siden lastes på nytt som Claude-artefakt. Koden må også virke uten den.
+
+## Når du endrer noe
+
+- **Ny øvelse:** legg den i `DATA.ovelser` og lag en figur med samme `id` i `FIG`, ellers krasjer tegningen. `id` kan ikke inneholde bindestrek, fordi ruten splittes på `-`. Ikke endre eksisterende `id`-er, siden lagrede data bruker dem.
+- **Ny badge:** tre steder må med: `DATA.badges`, betingelsen i `ok` i `register()` og ikonet i `BI`.
+- **Hardkodede tall:** badgene `uke` (3 dager) og `halv` (6 av 12 kort) følger ikke `DATA.ukesmal` eller antall øvelser.
+- **Brukerinput:** kjør den gjennom `esc()` før den settes inn i HTML.
+
+## Konvensjoner
+
+- Tekst i grensesnittet er på bokmål: kort, direkte og oppmuntrende. Appen straffer ikke hviledager.
+- Koden er kompakt, med korte navn og ofte norske identifikatorer. Følg stilen, og ikke reformater hele filen.
+- Bruk fargevariablene i `:root` (`--ink`, `--or`, `--pink`, `--lime`) framfor nye farger.
+- Behold tilgjengeligheten: `aria-*`, synlig fokus, trykkflater på minst 44px og støtte for `prefers-reduced-motion`.
+
+## Kjent mangel
+
+`foto` er tomt for alle fire spillerne i `FOTO`. Fotograf, lisens og kildelenke må fylles inn. Ikke finn på disse opplysningene.

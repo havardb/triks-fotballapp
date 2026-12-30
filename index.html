@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>Triks fotballapp</title>
+<meta name="claude:search" content="Klikkbar mobilprototype av Triks, en fotballapp for ungdom. Man velger en øvelse, registrerer resultatet selv og får samlekort i bronse, sølv og gull, XP, badges og et ukesmål. Tolv spillerkort, åtte tegnede og fire med foto av kjente fotballspillere, i sterke farger på oransje, rosa og lime bunn. Også kalt fotballkort-app, triksespill eller gamified football training prototype.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,500..900&family=Onest:wght@400;500;600;700&display=swap">
+<style>
+:root{--ink:#2b0b33;--ink2:#6a4a70;--or:#ff5f33;--pink:#f9d7ee;--lime:#dcf53a;--w:#fff;--disp:Anybody,"Arial Black",Impact,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:var(--or);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,p,ol,ul{margin:0;padding:0}
+h1,h2,h3,.num{font-family:var(--disp);font-weight:850;line-height:1.05;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:34px;font-stretch:110%}h2{font-size:22px;font-stretch:105%}h3{font-size:17px}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus{outline:none}:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:54px;padding:12px 22px;border-radius:14px;background:var(--ink);color:var(--w);font-weight:700;font-size:17px;width:100%;text-align:center}
+.btn:active{transform:translateY(2px)}.btn.lime{background:var(--lime);color:var(--ink)}.btn.line{background:none;box-shadow:inset 0 0 0 2px currentColor}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.line{color:inherit}.sm{font-size:14px;line-height:1.4}.mut{color:var(--ink2)}
+.link{min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:3px;font-size:15px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* telefon */
+#court{position:fixed;inset:0;width:100%;height:100%;display:none}
+#app{position:relative;height:100%;display:flex;flex-direction:column;background:var(--pink);overflow:hidden}
+#main{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--ink);padding:6px 8px max(6px,env(safe-area-inset-bottom,0px))}
+nav button{color:#e9cfe9;font-size:13px;font-weight:600;min-height:54px;border-radius:12px;display:grid;justify-items:center;align-content:center;gap:2px}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+nav [aria-current]{background:var(--lime);color:var(--ink)}
+nav button:focus-visible{outline-color:var(--w);outline-offset:-3px}
+[hidden]{display:none!important}
+@media(min-width:560px){
+ body{display:grid;place-items:center}#court{display:block}
+ #app{width:402px;height:min(840px,calc(100% - 32px));border-radius:46px;box-shadow:0 0 0 10px var(--ink),0 0 0 12px #5a3163,22px 26px 0 8px #d9431b}
+}
+
+/* kort */
+.card{container-type:inline-size;position:relative;display:block;aspect-ratio:5/7;border-radius:7%/5%;width:100%;overflow:hidden;background:#54305c;text-align:left}
+.card .art{position:absolute;inset:3.6cqw;border-radius:4.5cqw;overflow:hidden}
+.card svg{position:absolute;inset:0;width:100%;height:80%}.card.back svg{height:100%}
+.card .ft{position:absolute;left:3.6cqw;right:3.6cqw;bottom:3.6cqw;min-height:30cqw;padding:4cqw 4cqw 4cqw 6cqw;display:grid;grid-template-columns:1fr auto;gap:3cqw;align-items:center;background:var(--ink);color:var(--w);border-radius:0 0 4.5cqw 4.5cqw;line-height:1.1}
+.card .nm{display:block;font:850 8.2cqw/1.1 var(--disp);font-stretch:75%}
+.card .ex{display:block;font-size:max(5.4cqw,10px);font-weight:500;margin-top:1.4cqw}
+.card .rec{font:900 13cqw/1 var(--disp);font-stretch:75%;padding:3cqw 3.4cqw;border-radius:4cqw;color:var(--ink)}
+.card .lv{position:absolute;left:7cqw;top:7cqw;padding:1.6cqw 4cqw;border-radius:8cqw;background:var(--ink);color:var(--w);font-size:max(5.6cqw,10px);font-weight:700;line-height:1.3}
+.t1{background:linear-gradient(135deg,#7c3f1c,#e8a672 38%,#9c5528 62%,#c98350)}.t1 .rec{background:#e8a672}
+.t2{background:linear-gradient(135deg,#8792a3,#fafcff 35%,#8d98a9 60%,#dfe6ee)}.t2 .rec{background:#e6ecf3}
+.t3{background:linear-gradient(135deg,#c98a00,#fff3a8 32%,#eab308 58%,#fff0a0 78%,#cf9200)}.t3 .rec{background:#ffd834}
+.t2 .art::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,#ffffff38 31%,#ffffff38 40%,transparent 41%,transparent 45%,#ffffff28 46%,#ffffff28 49%,transparent 50%)}
+.t3::after{content:"";position:absolute;inset:-20% -60%;background:linear-gradient(110deg,transparent 42%,#fff9 48%,#ffffffd0 50%,#fff9 52%,transparent 58%);animation:shine 3.4s ease-in-out infinite;pointer-events:none}
+@keyframes shine{0%,35%{transform:translateX(-60%)}85%,100%{transform:translateX(60%)}}
+.t0 .ft{background:#3f1a48}.back{background:var(--ink)}
+
+/* felles deler */
+.pad{padding:20px 18px}.row{display:flex;align-items:center;gap:12px}.grow{flex:1}
+.bar{height:12px;border-radius:9px;background:#2b0b3326;overflow:hidden}.bar i{display:block;height:100%;background:var(--ink);border-radius:9px}
+.av{width:52px;height:52px;border-radius:50%;overflow:hidden;flex:none;background:var(--lime)}.av svg{display:block;width:100%;height:100%}
+.track{position:relative;padding-bottom:26px;margin-top:8px}.track b{position:absolute;top:-3px;width:4px;height:18px;margin-left:-4px;background:var(--ink);border-radius:2px}
+.track span{position:absolute;top:19px;font-size:13px;font-weight:600;transform:translateX(-50%);white-space:nowrap}.track span:last-child{transform:translateX(-100%)}
+.pips{display:flex;gap:4px}.pips i{width:16px;height:16px;border-radius:50%;background:#2b0b331f}.pips .p1{background:#b8662f}.pips .p2{background:#a9b4c3}.pips .p3{background:#f2b90c}
+.top{background:var(--or)}
+.bk{display:flex;align-items:center;gap:6px;min-height:44px;font-weight:700}
+</style>
+</head>
+<body>
+<svg id="court" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#f9d7ee" d="M0 640Q260 520 420 900H0z"/><path fill="#dcf53a" d="M900 0h300v420Q960 330 900 0z"/><g fill="none" stroke="#fff" stroke-width="9"><circle cx="600" cy="450" r="330"/><path d="M600-10v920M-10 200h210v500H-10M1210 200h-210v500h210"/></g></svg>
+<div id="app">
+ <main id="main" tabindex="-1"></main>
+ <nav id="nav" aria-label="Hovedmeny" hidden></nav>
+</div>
+
+<style>
+/* velkomst */
+.wel{min-height:100%;display:flex;flex-direction:column;background:var(--or)}
+.fan{position:relative;height:270px;flex:none;overflow:hidden}.fan .card{position:absolute;width:158px;top:34px;left:50%;margin-left:-79px;transform-origin:50% 130%}
+.fan .card:nth-child(1){transform:rotate(-19deg)}.fan .card:nth-child(2){transform:rotate(19deg)}.fan .card:nth-child(3){top:22px}
+.wel form{flex:1;background:var(--pink);padding:22px 18px 24px;display:grid;gap:16px;align-content:start;position:relative}
+.wel label,.lab{font-weight:700;display:block}
+input[type=text]{width:100%;min-height:52px;border:2px solid var(--ink);border-radius:14px;background:var(--w);padding:0 14px;font-size:18px;margin-top:6px}
+.avs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:8px}.avs button{border-radius:50%;aspect-ratio:1;overflow:hidden;background:var(--w);box-shadow:0 0 0 2px #2b0b3333}
+.avs svg{display:block;width:100%;height:100%}.avs [aria-pressed=true]{box-shadow:0 0 0 4px var(--ink);background:var(--lime)}
+/* hjem */
+.hero{background:var(--or);padding:14px 18px 22px}
+.hero .bar{background:#2b0b3333}
+.next{display:grid;grid-template-columns:44% 1fr;gap:18px;align-items:center;margin-top:20px}.next .card{transform:rotate(-5deg)}
+.next h1{font-size:28px}.next p{margin:8px 0 14px;font-weight:500}
+.day{background:var(--lime);padding:20px 18px;display:grid;gap:12px}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px;text-align:center;font-size:13px;font-weight:600}
+.wk i{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;background:#fff;margin-bottom:4px}.wk .on i{background:var(--ink)}.wk .on i::after{content:"";width:42%;aspect-ratio:1;border-radius:50%;background:var(--lime)}.wk .now{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+/* øvelser */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.chips button{min-height:44px;padding:0 14px;border-radius:22px;background:#ffffff66;font-weight:600;font-size:15px}.chips [aria-pressed=true]{background:var(--ink);color:var(--w)}
+.list{list-style:none}.list button{display:grid;grid-template-columns:62px 1fr auto;gap:14px;align-items:center;width:100%;text-align:left;padding:12px 18px;border-bottom:2px solid #2b0b331a}
+.th{width:62px;height:62px;border-radius:16px;overflow:hidden}.th svg{display:block;width:100%;height:100%}
+.det .top{padding:6px 18px 0;display:grid;justify-items:center;background:linear-gradient(var(--or) 78%,var(--pink) 78%)}.det .top .bk{justify-self:start}.det .top .card{width:220px}
+.steps{padding-left:22px;display:grid;gap:8px;margin-top:8px}.steps li::marker{font-weight:800}
+.stick{position:sticky;bottom:0;padding:12px 18px 16px;background:linear-gradient(transparent,var(--pink) 22%)}
+/* registrering */
+.reg{min-height:100%;background:var(--lime);display:flex;flex-direction:column;padding:6px 18px 20px}
+.cnt{flex:1;display:grid;align-content:center;gap:16px;padding:12px 0}
+.cnt .big{display:grid;grid-template-columns:72px 1fr 72px;gap:8px;align-items:center}
+.cnt .big button{height:88px;border-radius:20px;background:var(--ink);color:var(--w);font:800 40px/1 var(--disp)}
+#n{width:100%;border:0;border-bottom:4px solid var(--ink);background:none;text-align:center;font:900 92px/1.1 var(--disp);font-stretch:100%;padding:0;border-radius:0;appearance:textfield;-moz-appearance:textfield}
+#n::-webkit-inner-spin-button,#n::-webkit-outer-spin-button{appearance:none;-webkit-appearance:none;margin:0}
+.quick{display:flex;gap:10px;justify-content:center}.quick button{min-height:46px;padding:0 20px;border-radius:23px;background:#fff;font-weight:700}
+.tim{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;background:var(--w);border-radius:18px;padding:12px 12px 12px 18px;margin-top:14px}.tim .num{font-size:38px;font-variant-numeric:tabular-nums}.tim .btn{width:auto;min-height:48px}
+/* belønning */
+.rew{min-height:100%;background:var(--ink);color:var(--w);display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px 18px;text-align:center;position:relative;overflow:hidden}
+.rew :focus-visible{outline-color:var(--lime)}
+.flip{width:min(236px,62vw);perspective:900px;margin:8px 0}.flip>span{display:grid;transition:transform .8s cubic-bezier(.3,1.5,.5,1);transform-style:preserve-3d}.flip .card{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden}.flip .front{transform:rotateY(180deg)}
+.open .flip>span{transform:rotateY(180deg)}.rew:not(.open) .flip{animation:wob 1.6s ease-in-out infinite}
+@keyframes wob{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-3deg)}80%{transform:rotate(3deg)}90%{transform:rotate(-2deg)}}
+.rew:not(.open) .aft{display:none}.open .bef{display:none}.aft{display:grid;gap:12px;width:100%}
+.conf{position:absolute;left:50%;top:240px;width:0;height:0;pointer-events:none}.conf i{position:absolute;width:12px;height:18px;opacity:0}.open .conf i{animation:pop 1.3s ease-out forwards}
+@keyframes pop{0%{opacity:1;transform:translate(0,0)}80%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(520deg)}}
+.xp{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-weight:600;font-size:15px}.xp span{padding:6px 12px;border-radius:16px;background:#ffffff1f}.xp .tot{background:var(--lime);color:var(--ink);font-weight:800}
+.miss{min-height:100%;background:var(--or);display:flex;flex-direction:column;gap:18px;padding:28px 18px}.miss .huge{font-size:120px;font-stretch:125%;line-height:.95}.miss .xp{justify-content:flex-start}.miss .xp span{background:#fff}.miss .xp .tot{background:var(--lime)}
+.nb{display:flex;align-items:center;gap:12px;text-align:left;background:var(--w);color:var(--ink);border-radius:18px;padding:10px 14px}.nb svg{width:52px;flex:none}
+/* samling og profil */
+.grid{align-items:start;display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid button{display:block;text-align:left}.grid .need{display:block;margin-top:6px;font-weight:600;font-size:14px;line-height:1.3}
+.bdg{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 10px;margin-top:14px;text-align:center}.bdg svg{width:74px;display:block;margin:0 auto 6px}.bdg b{display:block;font-size:14px;line-height:1.2}.bdg small{font-size:13px;line-height:1.25;display:block;color:var(--ink2);margin-top:2px}
+.act{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:132px;margin-top:12px;font-size:13px;font-weight:600;text-align:center}.act div{display:flex;flex-direction:column;justify-content:flex-end}.act i{background:var(--or);border-radius:8px 8px 3px 3px;min-height:4px;margin:2px 0 4px}.act .z i{background:#2b0b3326}
+.recs{list-style:none;margin-top:8px}.recs li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:2px solid #2b0b331a}.recs b{font-family:var(--disp);white-space:nowrap}
+details.test{margin:8px 18px 24px;font-size:14px}details.test summary{min-height:44px;display:flex;align-items:center;color:var(--ink2);cursor:pointer;width:max-content}
+details.test div{display:grid;gap:10px}
+</style>
+
+<script>
+{
+/* ---------- INNHOLD: endre øvelser, grenser og belønninger her ---------- */
+const DATA={
+ xp:{registrering:10,maksPerDag:5,rekord:20,kortniva:50},
+ ukesmal:3,
+ nivaer:['Låst','Bronse','Sølv','Gull'],
+ ovelser:[
+ {id:'triks',navn:'Triksing, valgfri fot',kat:'Triksing',krav:[10,25,50],enhet:'triks',steg:['Slipp ballen ned mot vrista.','Stram ankelen og løft ballen rett opp, omtrent til knehøyde.','Tell hver berøring til ballen treffer bakken.'],kort:'Messi'},
+ {id:'hode',navn:'Triksing på hodet',kat:'Triksing',krav:[5,10,25],enhet:'på hodet',steg:['Kast ballen lavt opp og møt den med panna.','Hold blikket på ballen og bruk knærne til å fjære.','Bruk en lett ball, og stopp hvis du får vondt i hodet.'],kort:'Haaland'},
+ {id:'lar',navn:'Triksing på låret',kat:'Triksing',krav:[10,20,40],enhet:'på låret',steg:['Løft kneet til låret er omtrent vannrett.','Treff ballen midt på låret, ikke på kneet.','Bytt gjerne bein underveis.'],kort:'Fjæra'},
+ {id:'svak',navn:'Triksing med svakeste fot',kat:'Triksing',krav:[5,15,30],enhet:'triks',steg:['Bruk bare foten du vanligvis ikke skyter med.','Små, lave touch er lettest å kontrollere.','Tell til ballen treffer bakken eller den andre foten.'],kort:'Begge beina'},
+ {id:'taa',navn:'Tåtouch på ballen',kat:'Ballkontroll',krav:[30,45,60],enhet:'touch',sek:30,steg:['Ballen ligger stille foran deg.','Tapp lett på toppen med annenhver fot, som å løpe på stedet.','Tell hver berøring i 30 sekunder.'],kort:'Trommisen'},
+ {id:'innside',navn:'Innside til innside',kat:'Ballkontroll',krav:[30,50,70],enhet:'touch',sek:30,steg:['Stå med lett bøyde knær og ballen mellom føttene.','Spill ballen fra innside til innside.','Tell hver berøring i 30 sekunder.'],kort:'Pendelen'},
+ {id:'vegg',navn:'Veggpasninger',kat:'Ballkontroll',krav:[20,30,40],enhet:'pasninger',sek:60,steg:['Stå 2–3 meter fra en vegg som tåler ball.','Slå med innsiden og ta imot returen.','Tell pasningene du rekker på ett minutt.'],kort:'Ødegaard'},
+ {id:'demp',navn:'Kast opp og demp ballen',kat:'Ballkontroll',krav:[5,10,15],enhet:'på rad',steg:['Kast ballen litt over hodehøyde.','Møt den med foten og trekk foten ned idet den treffer.','Det teller når ballen blir liggende tett ved deg.'],kort:'Puta'},
+ {id:'over',navn:'Overstegsfinte',kat:'Finter',krav:[10,20,30],enhet:'finter',steg:['Før foten rundt ballen, fra innsiden og ut.','Sett foten ned og ta ballen med motsatt vei.','Tell hver finte. Bytt fot når det sitter.'],kort:'Mbappé'},
+ {id:'cruyff',navn:'Cruyff-vending',kat:'Finter',krav:[5,10,20],enhet:'vendinger',steg:['Lat som du skal slå ballen.','Dra den bak støttebeinet med innsiden av foten.','Snu kroppen etter og ta ballen med deg.'],kort:'U-svingen'},
+ {id:'rull',navn:'Sålerulling',kat:'Finter',krav:[20,40,60],enhet:'rullinger',steg:['Legg sålen lett oppå ballen.','Rull den sidelengs og stopp den med den andre foten.','Rull tilbake. Hver rulling teller.'],kort:'Kjevla'},
+ {id:'slalom',navn:'Slalåm mellom 5 gjenstander',kat:'Finter',krav:[3,6,10],enhet:'runder',steg:['Sett ut 5 sko, flasker eller kjegler med én meter mellom.','Før ballen i slalåm fram og tilbake. Det er én runde.','Hold ballen tett, også når du øker farten.'],kort:'Kometen'}
+ ],
+ badges:[
+ {id:'start',navn:'Første økt',krav:'Registrer én øvelse'},
+ {id:'fem',navn:'Allsidig',krav:'Prøv 5 ulike øvelser'},
+ {id:'rekord',navn:'Ny rekord',krav:'Slå ditt eget resultat'},
+ {id:'svak',navn:'Svakfot-helt',krav:'Sølv med svakeste fot'},
+ {id:'uke',navn:'God uke',krav:'3 aktive dager på en uke'},
+ {id:'halv',navn:'Halve samlingen',krav:'6 av 12 kort'}
+ ]
+};
+/* Kort med foto. x, y og b er plassering i kortbildet. Fyll inn foto med fotograf, lisens og lenke til kilden. */
+const FOTO={
+ triks:{navn:'Messi',src:'img/messi.webp',x:-14,b:228,h:200,foto:''},
+ hode:{navn:'Haaland',src:'img/haaland.webp',x:-20,b:240,h:211,foto:''},
+ over:{navn:'Mbappé',src:'img/mbappe.webp',x:-26,b:252,h:201,foto:''},
+ vegg:{navn:'Ødegaard',src:'img/odegaard.webp',x:34,b:181,h:232,foto:''}
+};
+const EX=DATA.ovelser,ex=id=>EX.find(e=>e.id===id);
+
+/* ---------- FIGURER ---------- */
+/* p: hode, skulder, hofte, bakarm, framarm, bakbein, frambein, ball */
+const S1='#f2c3a0',S2='#c98a5e',S3='#8a5434',S4='#5a3322',S5='#ffd9bd';
+const FIG={
+ triks:{bg:['#ff8fc7','#ffd0e8'],m:0,sk:S2,h:'hijab',hc:'#1f6f78',sh:'#fff',st:'#ff5f33',so:'#1f6f78',p:[[90,46],[92,78],[94,134],[[62,96],[42,76]],[[126,98],[150,84]],[[86,184],[88,230],[106,236]],[[130,158],[142,200],[162,190]],[166,160]]},
+ hode:{bg:['#3f7bff','#8fb4ff'],m:1,sk:S5,h:'swept',hc:'#e07b2a',sh:'#dcf53a',st:'#2b0b33',so:'#fff',up:1,p:[[100,66],[100,96],[100,146],[[62,108],[38,86]],[[138,108],[162,86]],[[78,186],[72,230],[56,237]],[[124,186],[130,230],[147,237]],[103,29]]},
+ lar:{bg:['#ffb800','#ffe07a'],m:2,sk:S3,h:'braids',hc:'#24120f',sh:'#e0218a',st:'#fff',so:'#e0218a',p:[[84,46],[87,78],[90,134],[[58,100],[40,122]],[[120,72],[146,54]],[[80,184],[84,230],[102,236]],[[138,138],[140,186],[158,194]],[130,108]]},
+ svak:{bg:['#12a594','#7be0d2'],m:3,sk:S1,h:'curls',hc:'#5b3218',sh:'#ff5f33',st:'#ffd0e8',so:'#2b0b33',fl:1,p:[[70,50],[76,82],[92,136],[[48,104],[26,96]],[[108,98],[132,112]],[[86,186],[84,231],[102,237]],[[134,148],[168,130],[180,112]],[176,80]]},
+ taa:{bg:['#ff5f33','#ffa98c'],m:4,sk:S5,h:'bun',hc:'#17131c',sh:'#fff',st:'#3f7bff',so:'#3f7bff',p:[[104,44],[102,76],[98,134],[[70,88],[58,114]],[[132,92],[150,70]],[[78,180],[66,224],[80,236]],[[134,160],[138,196],[156,198]],[146,221]]},
+ innside:{bg:['#b7e33b','#e6f8a4'],m:0,sk:S1,h:'long',hc:'#e9c46a',sh:'#2b0b33',st:'#dcf53a',so:'#ff5f33',p:[[100,48],[100,80],[100,136],[[66,96],[56,124]],[[134,96],[146,72]],[[70,180],[72,226],[62,236]],[[130,180],[132,226],[142,236]],[102,221]]},
+ vegg:{bg:['#ff8a5c','#ffc6a8'],m:5,sk:S4,h:'afro',hc:'#1c0f0c',sh:'#3f7bff',st:'#fff',so:'#dcf53a',p:[[74,50],[80,82],[88,136],[[52,100],[34,82]],[[112,102],[126,126]],[[76,186],[70,230],[88,236]],[[120,176],[142,212],[160,204]],[176,215]]},
+ demp:{bg:['#9ad4ff','#d8efff'],m:1,sk:S5,h:'buzz',hc:'#8a5a36',sh:'#ff5f33',st:'#fff',so:'#ff5f33',blade:1,p:[[86,50],[88,82],[92,136],[[56,92],[30,96]],[[122,94],[148,102]],[[82,184],[80,228],[96,237]],[[128,168],[148,204],[168,200]],[166,176]]},
+ over:{bg:['#e0218a','#ff8fc7'],m:2,sk:S2,h:'pony',hc:'#2a1410',sh:'#dcf53a',st:'#2b0b33',so:'#fff',p:[[92,56],[96,86],[100,140],[[62,98],[44,122]],[[132,104],[156,90]],[[66,178],[48,226],[34,234]],[[142,172],[166,220],[182,232]],[112,221]]},
+ cruyff:{bg:['#ffd83a','#fff0a0'],m:3,sk:S3,h:'flat',hc:'#1a0d0a',sh:'#12a594',st:'#fff',so:'#2b0b33',fl:1,p:[[120,52],[114,82],[102,136],[[84,98],[64,82]],[[146,104],[164,126]],[[120,182],[126,228],[144,236]],[[76,176],[92,212],[74,224]],[52,220]]},
+ rull:{bg:['#2f9e6e','#a5e3c4'],m:4,sk:S1,h:'band',hc:'#a3441c',sh:'#fff',st:'#e0218a',so:'#e0218a',p:[[92,46],[94,78],[96,134],[[64,94],[70,124]],[[128,92],[146,114]],[[82,184],[78,230],[94,237]],[[134,164],[132,198],[152,198]],[138,221]]},
+ slalom:{bg:['#ff5f33','#ffd0e8'],m:6,sk:S4,h:'locs',hc:'#1c0f0c',sh:'#fff',st:'#2b0b33',so:'#3f7bff',p:[[124,54],[114,84],[94,136],[[82,96],[70,124]],[[142,110],[166,92]],[[72,176],[36,190],[28,206]],[[136,156],[130,200],[150,206]],[170,221]]}
+};
+const AVA=[{sk:S5,h:'pony',hc:'#d98a2b',sh:'#3f7bff',st:'#fff'},{sk:S4,h:'flat',hc:'#1a0d0a',sh:'#ff5f33',st:'#fff'},{sk:S2,h:'hijab',hc:'#e0218a',sh:'#2b0b33',st:'#dcf53a'},{sk:S1,h:'swept',hc:'#4a2a17',sh:'#12a594',st:'#fff'},{sk:S3,h:'braids',hc:'#24120f',sh:'#ffb800',st:'#fff'},{sk:S5,h:'buzz',hc:'#2b1a14',sh:'#e0218a',st:'#fff'},{sk:S3,h:'curls',hc:'#24120f',sh:'#3f7bff',st:'#dcf53a'},{sk:S1,h:'long',hc:'#9c3a1c',sh:'#ff5f33',st:'#fff'}];
+const mid=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+const dark=(h,f=.78)=>'#'+(h.length<5?h.slice(1).replace(/./g,'$&$&'):h.slice(1)).match(/../g).map(x=>Math.round(parseInt(x,16)*f).toString(16).padStart(2,'0')).join('');
+const line=(pts,w,c)=>`<polyline points="${pts.map(p=>p.map(v=>v.toFixed(1)).join()).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const blob=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+function hair(t,c,face){ /* [bak, foran] relativt til hodet */
+ const cap=`<path d="M-17 0Q-19-21 0-21 19-21 17 0 13-9 4-10-10-10-17 0z" fill="${c}"/>`,d=dark(c,.8);
+ return ({
+ hijab:[blob(0,-1,22,c)+`<path d="M-20 6Q-24 30-8 34H16Q24 26 19 6z" fill="${d}"/>`,`<path fill-rule="evenodd" d="M-21-2a21 21 0 0 1 42 0Q21 18 8 25H-6Q-21 18-21-2zM-10-2Q-9 15 3 16 15 14 15-2 14-13 3-13-9-13-10-2z" fill="${c}"/>`],
+ swept:['',`<path d="M-18 1Q-22-20-4-24 18-28 20-8 10-14 0-10-12-8-18 1z" fill="${c}"/>`],
+ braids:[line([[-13,-4],[-22,16],[-24,40]],7,d)+line([[10,0],[14,18],[10,38]],7,d),cap],
+ curls:['',[[-15,-7,8],[-9,-16,9],[1,-19,10],[11,-15,9],[16,-6,7]].map(a=>blob(...a,c)).join('')],
+ bun:[blob(-6,-25,9,c),cap],
+ long:[`<path d="M-18-4Q-28 24-22 34L-4 28 6 32 18 24Q22 4 17-6z" fill="${d}"/>`,cap],
+ afro:[blob(-1,-8,28,c),`<path d="M-17-1Q-16-16 0-16 16-16 17-1 20-24 0-24-20-24-17-1z" fill="${c}"/>`],
+ buzz:['',`<path d="M-17-2Q-17-19 0-19 17-19 17-2 12-11 0-11-12-11-17-2z" fill="${c}"/>`],
+ pony:[`<path d="M-12-14Q-34-22-44 0-32-8-26 6-22-2-13 2z" fill="${d}"/>`,cap],
+ flat:['',`<path d="M-17-2L-16-27Q0-33 17-27L17-2Q14-11 0-11-14-11-17-2z" fill="${c}"/>`],
+ band:[`<path d="M-14-12Q-30-6-28 14-20 8-14 12z" fill="${d}"/>`,cap+line([[-17,-6],[0,-11],[17,-6]],5,'#dcf53a')],
+ locs:[[-16,-10,-3,5].map((x,i)=>line([[x,-8],[x-12,10+i*3],[x-20,22+i*4]],7,i%2?c:d)).join(''),cap]
+ })[t]||['',''];
+}
+function ball(x,y,m){return m?blob(x,y,16,m):`<g transform="translate(${x} ${y})">${blob(0,0,16,'#fff')}<path d="M0-6L6-1 4 6H-4L-6-1z" fill="#2b0b33"/><path d="M0-6v-9M6-1l8-4M4 6l5 8M-4 6l-5 8M-6-1l-8-4" stroke="#2b0b33" stroke-width="2"/><path d="M-3-15.500L4-15.500 0-11zM15-7l1 8-5-3zM12 11l-7 5 0-6zM-12 11l7 5 0-6zM-15-7l-1 8 5-3z" fill="#2b0b33"/><path d="M-13 9A16 16 0 0 0 16 0 18 18 0 0 1-13 9z" fill="#2b0b3338"/></g>`}
+function fig(f,m){
+ const [hd,s,h,ba,fa,bl,fl,b]=f.p,c=x=>m||x,d=x=>m||dark(x);
+ const leg=([k,a,t],k2,bk)=>{const q=bk?d:c,H=[h[0]+k2,h[1]];return line([H,k],17,q(f.sk))+(f.blade&&bk?line([k,a],8,c('#2b0b33'))+line([a,mid(a,t,.4),t],6,c('#2b0b33'))+line([k,mid(k,a,.3)],15,c('#3f7bff')):line([k,a],13,q(f.sk))+line([mid(k,a,.38),a],14,q(f.so))+line([a,t],12,c(bk?'#c93f18':f.sh==='#ff5f33'||f.bg[0]==='#ff5f33'?'#dcf53a':'#ff5f33')))+line([H,mid(H,k,.58)],25,q(f.st))};
+ const arm=([e,n],k2,bk)=>{const q=bk?d:c,A=[s[0]+k2,s[1]+4];return line([A,e,n],11,q(f.sk))+blob(...n,6.5,q(f.sk))+line([A,mid(A,e,.6)],17,q(f.sh))};
+ const L=Math.hypot(h[0]-s[0],h[1]-s[1]),u=[-(h[1]-s[1])/L,(h[0]-s[0])/L],o=(p,k)=>[p[0]+u[0]*-k,p[1]+u[1]*-k];
+ const poly=(a,x)=>`<polygon points="${a.map(p=>p.map(v=>v.toFixed(1)).join()).join(' ')}" fill="${x}" stroke="${x}" stroke-width="8" stroke-linejoin="round"/>`;
+ const [hb,hf]=hair(f.h,c(f.hc));
+ return arm(ba,-15,1)+leg(bl,-7,1)+leg(fl,7)+poly([o(s,-17),o(s,17),o(h,12),o(h,-12)],c(f.sh))+poly([o(s,-17),o(s,-9),o(h,-5),o(h,-12)],d(f.sh))
+ +line([o(mid(s,h,.42),-17),o(mid(s,h,.42),16)],9,c(f.st))
+ +(f.h==='hijab'?'':'')+`<g transform="translate(${hd})">${hb}</g>`+line([[s[0],s[1]-2],hd],12,d(f.sk))
+ +`<g transform="translate(${hd})"><ellipse rx="16.500" ry="18.500" fill="${c(f.sk)}"/>${m?'':`<g transform="translate(3 ${f.up?-5:0})"><path d="M-7-6l6 0M5-6l6 0" stroke="#2b0b33" stroke-width="2.200" stroke-linecap="round"/>${blob(-4,0,2.2,'#2b0b33')+blob(8,0,2.2,'#2b0b33')}<path d="M-3 8Q3 13 9 7z" fill="#fff" stroke="#2b0b33" stroke-width="1.600" stroke-linejoin="round"/></g>`}${hf}</g>`
+ +arm(fa,15)+(b?ball(...b,m&&'#f9d7ee'):'');
+}
+const star=(cx,cy,R,r,n)=>Array.from({length:n*2},(_,i)=>{const a=Math.PI*i/n,q=i%2?r:R;return (cx+Math.sin(a)*q).toFixed(1)+','+(cy-Math.cos(a)*q).toFixed(1)}).join(' ');
+function motif(m,c){return [
+ `<circle cx="100" cy="120" r="92" fill="${c}"/>`,
+ `<path d="M-10 90L210 10V90L-10 170zM-10 210L210 130V170L-10 250z" fill="${c}"/>`,
+ `<g fill="none" stroke="${c}" stroke-width="17"><circle cx="112" cy="150" r="42"/><circle cx="112" cy="150" r="78"/><circle cx="112" cy="150" r="114"/><circle cx="112" cy="150" r="150"/></g>`,
+ `<path d="M-10 250Q60-20 210 20V140Q90 110 70 250z" fill="${c}"/>`,
+ `<g fill="${c}">${[0,1,2,3,4,5].map(y=>[0,1,2,3,4].map(x=>`<circle cx="${x*46+(y%2)*23}" cy="${y*42+12}" r="13"/>`).join('')).join('')}</g>`,
+ `<g fill="${c}">${[0,1,2,3,4,5,6,7,8].map(y=>[0,1,2,3,4].map(x=>`<rect x="${x*52-(y%2)*26}" y="${y*27}" width="47" height="22" rx="3"/>`).join('')).join('')}</g>`,
+ `<path d="M-10 120L60 60 100 110 160 30 210 80V270H-10z" fill="${c}"/>`][m]}
+function art(id,t,tegn){
+ const P=!tegn&&FOTO[id],f=FIG[id],lock=!t,bg=lock?'#7a5482':f.bg[0],c=lock?'#8c6794':f.bg[1];
+ const cones=id==='slalom'?[[28,1],[196,.8]].map(([x])=>`<path d="M${x-13} 238L${x} 200 ${x+13} 238z" fill="${lock?'#3a1443':'#3f7bff'}"/><path d="M${x-7} 221h14l-3-9h-8z" fill="${lock?'#3a1443':'#fff'}"/>`).join(''):'';
+ return `<svg viewBox="-14 8 228 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect x="-30" width="260" height="280" fill="${bg}"/><g transform="translate(-20 -20) scale(1.2)">${motif(f.m,c)}</g>${t===3?`<polygon points="${star(100,130,170,74,14)}" fill="#ffd834"/><polygon points="${star(100,130,112,60,14)}" fill="#fff3a8"/>`:''}<g ${f.fl?'transform="matrix(-1 0 0 1 200 0)"':''}><rect x="-30" y="233" width="260" height="50" fill="${lock?'#5f3a67':dark(f.bg[0],.8)}"/>${cones}${P?'':`<ellipse cx="${f.p[2][0]}" cy="240" rx="54" ry="6" fill="#2b0b3340"/>${fig(f,lock?'#3a1443':'')}`}</g>${P?`<image href="${P.src}" x="${P.x}" y="${248-P.h}" width="${P.b}" height="${P.h}" ${lock?'style="filter:brightness(0) opacity(.62)"':''}/>`:''}</svg>`}
+const card=(e,t,n,cls='')=>`<span class="card t${t} ${cls}"><span class="art">${art(e.id,t)}</span>${t?`<span class="lv">${DATA.nivaer[t]}</span>`:''}<span class="ft"><span><span class="nm">${t?e.kort:'Låst kort'}</span><span class="ex">${e.navn}</span></span>${t?`<span class="rec">${n}</span>`:''}</span></span>`;
+const backCard=()=>`<span class="card back"><span class="art" style="background:#ff5f33"><svg viewBox="0 0 200 280" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><polygon points="${star(100,140,230,90,12)}" fill="#dcf53a"/><circle cx="100" cy="140" r="62" fill="#2b0b33"/><g transform="translate(100 140) scale(2.900)">${ball(0,0)}</g></svg></span></span>`;
+const avatar=i=>`<svg viewBox="58 16 84 84" aria-hidden="true">${fig({...AVA[i]||AVA[0],so:'#fff',bg:['#fff'],p:[[100,56],[100,85],[100,146],[[70,124],[70,150]],[[130,124],[130,150]],[[90,190],[90,230],[96,236]],[[110,190],[110,230],[116,236]],null]})}</svg>`;
+const BI={start:'<g transform="translate(40 40) scale(1.350)">@@</g>',fem:'<text x="40" y="54" text-anchor="middle" font-family="Anybody,Arial Black" font-weight="900" font-size="40">5</text>',rekord:'<path d="M40 18L60 40H48V60H32V40H20z"/>',svak:'<path d="M24 20H40V38Q58 42 62 50V58H22z"/><path d="M26 58v5M36 58v5M48 58v5M58 58v5" stroke="currentColor" stroke-width="4"/>',uke:'<circle cx="22" cy="42" r="8"/><circle cx="40" cy="42" r="8"/><circle cx="58" cy="42" r="8"/>',halv:'<rect x="20" y="20" width="18" height="40" rx="4"/><rect x="43" y="21.500" width="16" height="37" rx="4" fill="none" stroke="currentColor" stroke-width="3"/>'};
+const badge=(id,on)=>`<svg viewBox="0 0 80 80" aria-hidden="true" style="color:${on?'#2b0b33':'#8a6b90'}" fill="currentColor"><polygon points="${star(40,40,39,33,12)}" fill="${on?'#ffc91f':'#efc3e2'}"/>${BI[id].replace('@@',on?ball(0,0):ball(0,0,'#8a6b90'))}</svg>`;
+
+/* ---------- TILSTAND ---------- */
+const KEY='triks-v1',fresh=()=>({navn:'',ava:0,best:{},xp:0,logg:[],bdg:[]});
+let S=fresh(),view='',canSave=true,filter='Alle',R=null,tick=0,first=true,formAva=0;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){canSave=false}};
+const day=t=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const addDays=(t,n)=>{const d=new Date(t);d.setDate(d.getDate()+n);return +d};
+const monday=t=>addDays(t,-((new Date(t).getDay()+6)%7));
+const best=e=>S.best[e.id]||0,tier=(e,n=best(e))=>e.krav.filter(k=>n>=k).length;
+const cards=()=>EX.filter(e=>tier(e)).length;
+const level=x=>{let l=1;while(x>=l*100){x-=l*100;l++}return{l,x,need:l*100}};
+const target=e=>e.krav[tier(e)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const daily=()=>{const d=new Date();return EX[1+Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)%(EX.length-1)]};
+function nearest(){const d=daily(),l=EX.filter(e=>e!==d&&tier(e)<3);return l.sort((a,b)=>best(b)/target(b)-best(a)/target(a))[0]}
+function register(id,n,t=Date.now()){
+ const e=ex(id),snap=JSON.stringify(S),had=S.best[id],t0=tier(e),l0=level(S.xp).l,parts=[];
+ if(S.logg.filter(x=>day(x.t)===day(t)).length<DATA.xp.maksPerDag)parts.push(['Registrert',DATA.xp.registrering]);
+ const rec=had!==undefined&&n>had;
+ if(rec)parts.push(['Ny rekord',DATA.xp.rekord]);
+ if(had===undefined||n>had)S.best[id]=n;
+ const t1=tier(e);for(let i=t0+1;i<=t1;i++)parts.push([DATA.nivaer[i],DATA.xp.kortniva]);
+ const xp=parts.reduce((a,p)=>a+p[1],0);S.xp+=xp;S.logg.push({id,n,t,rec});
+ const wk={};S.logg.forEach(x=>(wk[day(monday(x.t))]??=new Set).add(day(x.t)));
+ const ok={start:1,fem:Object.keys(S.best).length>=5,rekord:S.logg.some(x=>x.rec),svak:tier(ex('svak'))>=2,uke:Object.values(wk).some(s=>s.size>=3),halv:cards()>=6};
+ const nb=DATA.badges.filter(b=>ok[b.id]&&!S.bdg.includes(b.id)).map(b=>b.id);S.bdg.push(...nb);
+ return{id,n,t0,t1,rec,parts,xp,nb,up:level(S.xp).l>l0?level(S.xp).l:0,snap};
+}
+
+/* ---------- SKJERMER ---------- */
+const $=s=>document.querySelector(s),main=$('#main'),nav=$('#nav');
+const IC={hjem:'<path d="M4 11L12 4l8 7v9h-6v-6h-4v6H4z"/>',ovelser:'<circle cx="12" cy="12" r="9"/><path d="M12 8l4 3-1.500 5h-5L8 11zM12 3v5M20.500 9.500L16 11M17.500 19l-3-3M6.500 19l3-3M3.500 9.500L8 11"/>',samling:'<rect x="9" y="3" width="11" height="15" rx="2"/><path d="M6 6.500L4 7l3 14 9-1.500"/>',profil:'<circle cx="12" cy="8" r="4.500"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>'};
+const TABS=[['hjem','Hjem'],['ovelser','Øvelser'],['samling','Samling'],['profil','Profil']];
+const bar=(v,l)=>`<div class="bar" role="img" aria-label="${l}"><i style="width:${Math.min(100,v*100)}%"></i></div>`;
+const pips=t=>`<span class="pips" role="img" aria-label="${t?DATA.nivaer[t]:'Ikke låst opp'}">${[1,2,3].map(i=>`<i class="${t>=i?'p'+i:''}"></i>`).join('')}</span>`;
+const track=e=>`<div class="track">${bar(best(e)/e.krav[2],`Rekord ${best(e)} av ${e.krav[2]}`)}${e.krav.map(k=>`<b style="left:${k/e.krav[2]*100}%"></b>`).join('')}${e.krav.map((k,i)=>`<span style="left:${k/e.krav[2]*100}%">${DATA.nivaer[i+1]} ${k}</span>`).join('')}</div>`;
+const left=e=>{const t=tier(e);return t>2?`Gull! Rekorden din er ${best(e)}`:`${target(e)-best(e)} igjen til ${DATA.nivaer[t+1].toLowerCase()}`};
+const back=(to,l)=>`<button class="bk" data-go="${to}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>${l}</button>`;
+const xpRow=r=>`<div class="xp">${r.parts.map(p=>`<span>${p[0]} +${p[1]}</span>`).join('')}<span class="tot">${r.xp} XP</span></div>`;
+const newB=r=>r.nb.map(id=>{const b=DATA.badges.find(b=>b.id===id);return `<div class="nb">${badge(id,1)}<span><b>Ny badge: ${b.navn}</b><br><span class="sm">${b.krav}</span></span></div>`}).join('')+(r.up?`<div class="nb"><span class="num" style="font-size:40px;width:52px;text-align:center">${r.up}</span><b>Du er på nivå ${r.up}</b></div>`:'');
+const testMenu=()=>`<details class="test"><summary>Testmeny</summary><div><button class="btn line" data-do="demo">Fyll med eksempeldata</button><button class="btn line" data-do="reset">Nullstill</button><p>${canSave?'Fremgangen lagres bare i denne nettleseren.':'Lagring er blokkert her. Fremgangen forsvinner når du lukker siden.'}</p></div></details>`;
+
+const V={
+ start(){return `<div class="wel"><div class="fan" aria-hidden="true">${card(ex('lar'),1,14)}${card(ex('innside'),2,54)}${card(ex('slalom'),3,11)}</div>
+ <form id="wf" autocomplete="off"><div><h1>Triks</h1><p style="margin-top:6px">Gjør øvelser på ordentlig. Fyll kortsamlingen.</p></div>
+ <div><label for="nick">Kallenavn</label><input type="text" id="nick" maxlength="14" value="${esc(S.navn)}"><p class="sm mut" style="margin-top:6px">Ikke bruk fullt navn.</p></div>
+ <div><span class="lab" id="al">Velg avatar</span><div class="avs" role="group" aria-labelledby="al">${AVA.map((_,i)=>`<button type="button" data-ava="${i}" aria-pressed="${i===formAva}" aria-label="Avatar ${i+1}">${avatar(i)}</button>`).join('')}</div></div>
+ <button class="btn" type="submit">Sett i gang</button></form><div style="background:var(--pink)">${testMenu()}</div></div>`},
+ hjem(){
+  const e=nearest(),d=daily(),L=level(S.xp),now=Date.now(),mo=monday(now),days=new Set(S.logg.map(x=>day(x.t))),wk=[0,1,2,3,4,5,6].map(i=>addDays(mo,i)),on=wk.filter(t=>days.has(day(t))).length,gjort=S.logg.some(x=>x.id===d.id&&day(x.t)===day(now)),ny=!S.logg.length;
+  return `<section class="hero"><div class="row"><span class="av">${avatar(S.ava)}</span><div class="grow"><div class="row" style="justify-content:space-between"><b>${esc(S.navn)}</b><b class="sm">Nivå ${L.l}</b></div>${bar(L.x/L.need,`${L.x} av ${L.need} XP`)}<span class="sm">${L.need-L.x} XP til nivå ${L.l+1}</span></div></div>
+  ${e?`<div class="next">${card(e,tier(e),best(e))}<div><h1>${ny?'Ta ditt første kort':left(e)}</h1><p>${ny?`Klarer du ${target(e)} triks?`:e.navn}</p><button class="btn" data-go="r-${e.id}">${ny?'Prøv nå':'Prøv igjen'}</button></div></div>`:`<div class="next">${card(EX[0],3,best(EX[0]))}<div><h1>Samlingen er gull</h1><p>Nå er det bare rekordene igjen.</p><button class="btn" data-go="profil">Se rekordene</button></div></div>`}</section>
+  <section class="day"><div class="row"><span class="th" style="background:#fff">${thumb(d)}</span><div class="grow"><h2>Dagens utfordring</h2><p>${d.navn}: ${tier(d)>2?`slå ${best(d)}`:`${target(d)} ${d.enhet}`}</p></div></div><button class="btn" data-go="o-${d.id}">${gjort?'Gjort i dag. Ta en til?':'Ta utfordringen'}</button></section>
+  <section class="pad"><h2>${on>=DATA.ukesmal?'Ukesmålet er nådd':`${on} av ${DATA.ukesmal} aktive dager`}</h2><div class="wk">${wk.map((t,i)=>`<span class="${days.has(day(t))?'on':''} ${day(t)===day(now)?'now':''}"><i></i>${'man tir ons tor fre lør søn'.split(' ')[i]}</span>`).join('')}</div><p class="sm" style="margin-top:12px">Hviledager er en del av treningen. Du mister ingenting på å ta fri.</p></section>`},
+ ovelser(){const k=['Alle',...new Set(EX.map(e=>e.kat))];return `<section class="top pad"><h1>Øvelser</h1><div class="chips" role="group" aria-label="Filter">${k.map(x=>`<button data-f="${x}" aria-pressed="${x===filter}">${x}</button>`).join('')}</div></section><ul class="list">${EX.filter(e=>filter==='Alle'||e.kat===filter).map(e=>`<li><button data-go="o-${e.id}"><span class="th">${thumb(e)}</span><span><h3>${e.navn}</h3><span class="sm mut">${left(e)}</span></span>${pips(tier(e))}</button></li>`).join('')}</ul>`},
+ o(id){const e=ex(id);return `<div class="det"><section class="top">${back('ovelser','Øvelser')}${card(e,tier(e),best(e))}</section><section class="pad" style="display:grid;gap:22px"><div><h1 style="font-size:30px">${e.navn}</h1><p style="margin-top:8px;font-weight:600">${best(e)?`Rekorden din: ${best(e)} ${e.enhet}. `:''}${tier(e)>2?'Alle nivåer er klare.':left(e)+'.'}</p></div>${track(e)}<div><div class="row" style="justify-content:space-between"><h2>Slik gjør du</h2>${FOTO[id]?`<span class="th" style="width:104px;height:104px">${art(id,1,1)}</span>`:''}</div><ol class="steps">${e.steg.map(s=>`<li>${s}</li>`).join('')}</ol></div></section><div class="stick"><button class="btn" data-go="r-${e.id}">Registrer</button></div></div>`},
+ r(id){const e=ex(id);return `<div class="reg">${back('o-'+id,'Tilbake')}<h1 style="font-size:28px">${e.navn}</h1><p style="margin-top:4px;font-weight:500">${tier(e)>2?`Rekorden er ${best(e)}`:`${DATA.nivaer[tier(e)+1]} på ${target(e)}`}</p>
+ ${e.sek?`<div class="tim"><span class="num" id="tt" role="timer">${e.sek} s</span><button class="btn" id="tb" data-do="timer">Start klokka</button></div>`:''}
+ <div class="cnt"><label for="n" style="text-align:center;font-weight:700;font-size:18px">Ærlig talt, hvor mange ble det?</label><div class="big"><button data-add="-1" aria-label="Én færre">−</button><input id="n" type="number" inputmode="numeric" min="0" max="999" value="0"><button data-add="1" aria-label="Én mer">+</button></div><div class="quick"><button data-add="5">+5</button><button data-add="10">+10</button><button data-do="null">Nullstill</button></div></div>
+ <button class="btn" id="ok" data-do="reg" disabled>Lagre resultatet</button></div>`},
+ res(){const r=R,e=ex(r.id),undo=`<button class="link" data-do="undo">Skrev du feil? Angre</button>`;
+  if(r.t1>r.t0){const col=['#dcf53a','#ff5f33','#f9d7ee','#ffd834'];return `<div class="rew"><h1 class="bef">Du klarte ${r.n}!</h1><h1 class="aft"></h1>
+  <button class="flip" data-do="flip" aria-label="Åpne kortet"><span>${r.t0?card(e,r.t0,JSON.parse(r.snap).best[r.id]):backCard()}${card(e,r.t1,best(e),'front')}</span></button><div class="conf" aria-hidden="true">${Array.from({length:26},(_,i)=>`<i style="background:${col[i%4]};--x:${Math.round(Math.sin(i*2.4)*(120+i*5))}px;--y:${Math.round(Math.cos(i*2.4)*(130+i*6))}px"></i>`).join('')}</div>
+  <div class="bef" style="width:100%;margin-top:auto"><button class="btn lime" data-do="flip">${r.t0?'Oppgrader kortet':'Åpne kortet'}</button></div>
+  <div class="aft">${xpRow(r)}${newB(r)}${r.t1<3?`<p>${left(e)}.</p>`:''}<button class="btn lime" data-go="${r.t1<3?'r-'+e.id:'ovelser'}">${r.t1<3?`Prøv neste nivå: ${DATA.nivaer[r.t1+1].toLowerCase()}`:'Velg en ny øvelse'}</button><button class="btn line" data-go="samling">Se samlingen</button>${undo}</div></div>`}
+  return `<div class="miss"><p style="font-weight:600">${e.navn}</p><div><div class="num huge">${r.n}</div><h1>${r.rec?'Ny rekord!':'Bra jobba!'}</h1><p style="margin-top:8px;font-size:18px;font-weight:600">${tier(e)>2?`Rekorden din er ${best(e)}.`:left(e)+'.'}</p></div>${track(e)}${xpRow(r)}${newB(r)}<div style="margin-top:auto;display:grid;gap:10px;justify-items:center"><button class="btn" data-go="r-${e.id}">Prøv igjen</button><button class="btn line" data-go="hjem">Ferdig for nå</button>${undo}</div></div>`},
+ samling(){return `<section class="top pad"><h1>${cards()} av ${EX.length} kort</h1><p style="margin:6px 0 12px;font-weight:500">Trykk på et kort for å se hva som skal til.</p>${bar(cards()/EX.length,`${cards()} av ${EX.length} kort`)}</section><section class="pad grid">${EX.map(e=>`<button data-go="o-${e.id}">${card(e,tier(e),best(e))}<span class="need">${tier(e)>2?'Høyeste nivå':`${DATA.nivaer[tier(e)+1]}: ${target(e)} ${e.enhet}${e.sek?` på ${e.sek} sek`:''}`}</span></button>`).join('')}</section>`},
+ profil(){const L=level(S.xp),now=Date.now(),d7=[6,5,4,3,2,1,0].map(i=>{const t=addDays(now,-i);return{t,n:S.logg.filter(x=>day(x.t)===day(t)).length}}),mx=Math.max(1,...d7.map(d=>d.n)),rec=EX.filter(e=>best(e));
+  return `<section class="top pad"><div class="row"><span class="av" style="width:84px;height:84px">${avatar(S.ava)}</span><div class="grow"><h1>${esc(S.navn)}</h1><p style="font-weight:600">Nivå ${L.l} · ${S.xp} XP</p></div></div></section>
+  <section class="pad"><h2>Siste 7 dager</h2><div class="act">${d7.map(d=>`<div class="${d.n?'':'z'}">${d.n||''}<i style="height:${d.n/mx*84}px"></i>${'søn man tir ons tor fre lør'.split(' ')[new Date(d.t).getDay()]}</div>`).join('')}</div><p class="sm mut" style="margin-top:6px">Antall registreringer per dag</p></section>
+  <section class="pad" style="background:#fff"><h2>${S.bdg.length} av ${DATA.badges.length} badges</h2><div class="bdg">${DATA.badges.map(b=>`<div>${badge(b.id,S.bdg.includes(b.id))}<b>${b.navn}</b><small>${S.bdg.includes(b.id)?'Klart':b.krav}</small></div>`).join('')}</div></section>
+  <section class="pad"><h2>Rekorder</h2>${rec.length?`<ul class="recs">${rec.map(e=>`<li><span>${e.navn}</span><b>${best(e)}</b></li>`).join('')}</ul>`:'<p style="margin-top:8px">Ingen ennå. Rekordene dine dukker opp her når du registrerer en øvelse.</p>'}</section><details class="test" style="margin-bottom:0"><summary>Om bildene</summary><div><p>Bildene er beskåret og bakgrunnen er fjernet. Spillerne er ikke knyttet til appen og har ikke godkjent den.</p>${Object.values(FOTO).map(f=>`<p><b>${f.navn}:</b> ${f.foto||'fotograf og lisens er ikke lagt inn ennå'}</p>`).join('')}</div></details>${testMenu()}`}
+};
+function thumb(e){const f=FIG[e.id],t=tier(e);return art(e.id,t).replace('-14 8 228 240','-12 14 226 232')}
+
+/* ---------- NAVIGASJON ---------- */
+function show(v){
+ clearInterval(tick);
+ const [k,id]=v.split('-');
+ if(!S.navn)v='start';else if(v==='start'||!V[k]||(id&&!ex(id))||((k==='o'||k==='r')&&!id)||(v==='res'&&!R))v='hjem';
+ view=v;const [a,b]=v.split('-');
+ main.innerHTML=V[a](b);main.scrollTop=0;
+ nav.hidden=['start','r','res'].includes(a);
+ const cur=a==='o'?'ovelser':a;
+ nav.innerHTML=TABS.map(([i,l])=>`<button data-go="${i}" ${i===cur?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[i]}</svg>${l}</button>`).join('');
+ if(!first)main.focus({preventScroll:true});first=false;
+}
+function go(v){show(v);const h='#'+view;if(location.hash!==h)try{location.hash=h}catch(e){}}
+addEventListener('hashchange',()=>{const h=location.hash.slice(1)||'hjem';if(h!==view)show(h)});
+
+let ac;const beep=(f,d=.12)=>{try{ac??=new(window.AudioContext||webkitAudioContext);const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.25;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}};
+function timer(){
+ const e=ex(view.split('-')[1]),tt=$('#tt'),tb=$('#tb');
+ if(tb.dataset.on){clearInterval(tick);delete tb.dataset.on;tb.textContent='Start klokka';tt.textContent=e.sek+' s';return}
+ tb.dataset.on=1;tb.textContent='Stopp';const t0=Date.now()+3000;let last=null;
+ const f=()=>{const s=(Date.now()-t0)/1000,x=s<0?'Klar '+Math.ceil(-s):Math.ceil(e.sek-s)+' s';
+  if(s>=e.sek){clearInterval(tick);delete tb.dataset.on;tt.textContent='Tid!';tb.textContent='Start på nytt';beep(1100,.7);return}
+  if(x!==last){if(s<0)beep(520);else if(last?.startsWith('Klar'))beep(880,.35);else if(e.sek-s<=3)beep(520);last=x;tt.textContent=x}};
+ f();tick=setInterval(f,100);
+}
+const cnt=()=>Math.max(0,Math.min(999,Math.floor(+$('#n').value||0)));
+const setN=n=>{$('#n').value=Math.max(0,Math.min(999,n));$('#ok').disabled=!cnt()};
+function demo(){
+ const n=S.navn||'Testspiller',a=S.ava;S=fresh();S.navn=n;S.ava=a;const now=Date.now();
+ [[-5,'triks',8],[-5,'lar',11],[-4,'triks',14],[-4,'taa',33],[-4,'over',12],[-2,'triks',27],[-2,'svak',4],[-2,'hode',6],[-1,'lar',22],[-1,'taa',47],[-1,'vegg',18],[-1,'rull',61],[0,'demp',4]].forEach(([d,i,v])=>register(i,v,addDays(now,d)));
+}
+const DO={
+ reg(){const n=cnt();if(!n)return;R=register(view.split('-')[1],n);save();show('res');try{history.replaceState(null,'','#res')}catch(e){}},
+ flip(){const r=$('.rew');if(r.classList.contains('open'))return;r.classList.add('open');const e=ex(R.id);r.querySelector('h1.aft').textContent=`${e.kort} i ${DATA.nivaer[R.t1].toLowerCase()}!`;$('.flip').setAttribute('aria-label',`${e.kort}, ${DATA.nivaer[R.t1]}`)},
+ undo(){S=JSON.parse(R.snap);const id=R.id;R=null;save();go('r-'+id)},
+ timer,null(){setN(0)},
+ demo(){demo();save();go('hjem')},
+ reset(b){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Sikker? Trykk én gang til';return}S=fresh();R=null;formAva=0;save();go('start')}
+};
+$('#app').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.go)go(d.go);else if(d.do)DO[d.do](b);else if(d.add)setN(cnt()+ +d.add);
+ else if(d.f){filter=d.f;const y=main.scrollTop;show('ovelser');main.scrollTop=y;main.querySelector(`[data-f="${filter}"]`).focus()}
+ else if(d.ava){formAva=+d.ava;main.querySelectorAll('[data-ava]').forEach(x=>x.setAttribute('aria-pressed',x===b))}});
+main.addEventListener('input',e=>{if(e.target.id==='n')$('#ok').disabled=!cnt()});
+main.addEventListener('focusin',e=>{if(e.target.id==='n')e.target.select()});
+main.addEventListener('keydown',e=>{if(e.target.id==='n'&&e.key==='Enter')DO.reg()});
+main.addEventListener('submit',e=>{e.preventDefault();S.navn=$('#nick').value.trim()||'Spiller';S.ava=formAva;save();go('hjem')});
+
+/* ---------- START ---------- */
+const boot=d=>{
+ try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.best)S={...fresh(),...s}}catch(e){canSave=false}
+ if(d?.S?.best){S={...fresh(),...d.S};R=d.R||null}
+ save();show(d?.view||location.hash.slice(1)||'hjem');
+ if(d?.n&&$('#n'))setN(d.n);if(d?.nick&&$('#nick'))$('#nick').value=d.nick;
+};
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({S,R,view,n:$('#n')?.value,nick:$('#nick')?.value}));
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>
