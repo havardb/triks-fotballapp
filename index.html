@@ -199,7 +199,19 @@ const DATA={
  {id:'iskald',navn:'Rolig fra elleve meter',kort:'Iskald'},
  {id:'nett',navn:'Så det synger i nota',kort:'Nettsus'},
  {id:'lurt',navn:'Keeper gikk feil vei',kort:'Luringen'},
- {id:'helt',navn:'Avgjør på overtid',kort:'Matchvinner'}
+ {id:'helt',navn:'Avgjør på overtid',kort:'Matchvinner'},
+ {id:'brasse',navn:'Høyt over bakken',kort:'Brassespark'},
+ {id:'jubel',navn:'Armene til værs',kort:'Jubelbrølet'},
+ {id:'knegli',navn:'Rett mot hjørneflagget',kort:'Knegli'},
+ {id:'muren',navn:'Slipper ingen forbi',kort:'Muren'},
+ {id:'panne',navn:'Høyest i feltet',kort:'Pannebrask'},
+ {id:'kvikk',navn:'Raskest på banen',kort:'Kvikksølv'},
+ {id:'klister',navn:'Mister aldri ballen',kort:'Klisterfoten'},
+ {id:'slange',navn:'Forbi hele forsvaret',kort:'Slangen'},
+ {id:'tunnel',navn:'Mellom beina på keeper',kort:'Tunnelen'},
+ {id:'banan',navn:'Skrudd rundt muren',kort:'Bananen'},
+ {id:'sjef',navn:'Går foran laget',kort:'Kapteinen'},
+ {id:'joker',navn:'Kom inn og avgjorde',kort:'Jokeren'}
  ],
  badges:[
  {id:'start',navn:'Første økt',krav:'Registrer én øvelse'},
@@ -332,7 +344,13 @@ function register(id,n,t=Date.now()){
  return{id,n,t0,t1,rec,parts,xp,nb,up:level(S.xp).l>l0?level(S.xp).l:0,snap};
 }
 
-/* Figurer til ekstrakortene: positur fra en øvelse, eget utseende */
+/* Figurer til ekstrakortene: positur fra en øvelse eller POS, eget utseende */
+const POS={
+ brasse:[[46,150],[66,140],[116,136],[[54,176],[44,208]],[[86,172],[92,206]],[[150,146],[180,130],[190,114]],[[130,92],[104,58],[90,46]],[88,24]],
+ jubel:[[100,64],[100,96],[100,146],[[62,84],[48,46]],[[138,84],[152,46]],[[84,188],[78,230],[66,237]],[[118,188],[124,230],[140,237]],[170,221]],
+ knegli:[[104,92],[100,124],[94,178],[[62,112],[34,90]],[[138,112],[166,90]],[[84,220],[50,226],[34,222]],[[126,214],[94,230],[78,228]],[168,221]],
+ muren:[[100,84],[100,114],[100,160],[[76,78],[86,46]],[[124,78],[114,46]],[[74,192],[62,226],[50,236]],[[128,190],[142,224],[156,234]],[100,32]]
+};
 [['kryss','svak',['#3f7bff','#dcf53a'],6,S4,'afro','#1c0f0c','#fff','#e0218a','#e0218a'],
  ['chip','triks',['#ffd83a','#ff8fc7'],1,S5,'long','#a3441c','#3f7bff','#fff','#3f7bff'],
  ['kanon','demp',['#e0218a','#ffb800'],2,S3,'flat','#1a0d0a','#dcf53a','#2b0b33','#fff'],
@@ -340,8 +358,20 @@ function register(id,n,t=Date.now()){
  ['iskald','innside',['#9ad4ff','#fff'],4,S2,'hijab','#3f7bff','#2b0b33','#fff','#3f7bff'],
  ['nett','over',['#b7e33b','#2f9e6e'],5,S5,'curls','#d98a2b','#e0218a','#fff','#e0218a'],
  ['lurt','cruyff',['#ff8fc7','#e0218a'],0,S4,'locs','#24120f','#dcf53a','#3f7bff','#fff'],
- ['helt','lar',['#ff5f33','#ffd834'],2,S1,'pony','#17131c','#fff','#2b0b33','#dcf53a']
-].forEach(([id,pos,bg,m,sk,h,hc,sh,st,so])=>FIG[id]={...FIG[pos],blade:0,bg,m,sk,h,hc,sh,st,so});
+ ['helt','lar',['#ff5f33','#ffd834'],2,S1,'pony','#17131c','#fff','#2b0b33','#dcf53a'],
+ ['brasse','brasse',['#9ad4ff','#ffd83a'],2,S3,'curls','#1a0d0a','#e0218a','#fff','#2b0b33'],
+ ['jubel','jubel',['#ffb800','#ff5f33'],4,S5,'braids','#d98a2b','#3f7bff','#fff','#e0218a'],
+ ['knegli','knegli',['#2f9e6e','#dcf53a'],3,S4,'flat','#1c0f0c','#ff5f33','#fff','#ff5f33'],
+ ['muren','muren',['#ff8a5c','#ffd0e8'],5,S2,'band','#24120f','#12a594','#2b0b33','#fff'],
+ ['panne','hode',['#e0218a','#9ad4ff'],6,S4,'bun','#1c0f0c','#ffd83a','#3f7bff','#fff'],
+ ['kvikk','taa',['#3f7bff','#9ad4ff'],1,S1,'swept','#5b3218','#dcf53a','#2b0b33','#e0218a'],
+ ['klister','rull',['#ffd0e8','#12a594'],2,S3,'afro','#24120f','#2b0b33','#dcf53a','#ff5f33'],
+ ['slange','slalom',['#b7e33b','#12a594'],3,S5,'pony','#a3441c','#ff5f33','#fff','#3f7bff'],
+ ['tunnel','over',['#ffd83a','#ff8a5c'],0,S2,'hijab','#e0218a','#3f7bff','#fff','#e0218a'],
+ ['banan','svak',['#ff8fc7','#ffd83a'],1,S5,'long','#e9c46a','#12a594','#fff','#12a594'],
+ ['sjef','innside',['#ff5f33','#3f7bff'],5,S3,'locs','#1a0d0a','#fff','#2b0b33','#3f7bff'],
+ ['joker','demp',['#12a594','#ff8fc7'],4,S2,'buzz','#17131c','#ffd83a','#e0218a','#fff']
+].forEach(([id,pos,bg,m,sk,h,hc,sh,st,so])=>FIG[id]={...(POS[pos]?{p:POS[pos]}:FIG[pos]),blade:0,bg,m,sk,h,hc,sh,st,so});
 
 /* ---------- STRAFFESPARK ---------- */
 /* a: retning, der ±1 er stolpene, v: kraft 0..1, n: skudd på rad til samme side før dette */

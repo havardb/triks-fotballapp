@@ -54,6 +54,7 @@ Skriptet i `index.html` er delt med kommentarbannere: INNHOLD, FIGURER, STRAFFES
 ## Når du endrer noe
 
 - **Ny øvelse:** legg den i `DATA.ovelser` og lag en figur med samme `id` i `FIG`, ellers krasjer tegningen. `id` kan ikke inneholde bindestrek, fordi ruten splittes på `-`. Ikke endre eksisterende `id`-er, siden lagrede data bruker dem.
+- **Nytt ekstrakort:** legg det i `DATA.ekstra` og gi det utseende med samme `id` i listen under `POS`. `id`-en må ikke være lik en øvelses-`id`.
 - **Ny badge:** tre steder må med: `DATA.badges`, betingelsen i `ok` i `register()` og ikonet i `BI`.
 - **Hardkodede tall:** badgene `uke` (3 dager) og `halv` (6 av 12 kort) følger ikke `DATA.ukesmal` eller antall øvelser.
 - **Brukerinput:** kjør den gjennom `esc()` før den settes inn i HTML.
