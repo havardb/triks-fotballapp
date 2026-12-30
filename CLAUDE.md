@@ -6,7 +6,7 @@ Veiledning for Claude Code (claude.ai/code) i dette repoet.
 
 Triks er en klikkbar mobilprototype av en fotballapp for ungdom. Brukeren gjør en øvelse på ordentlig, registrerer resultatet selv og får samlekort i bronse, sølv og gull, pluss XP, badges og et ukesmål.
 
-Alt ligger i `index.html` (HTML, CSS og vanilla JS) og `img/` (fire spillerfoto). Det finnes ingen byggesteg, avhengigheter, backend, linter eller tester. Eneste eksterne ressurs er Google Fonts (Anybody og Onest).
+Appen ligger i `index.html` (HTML, CSS og vanilla JS) og `img/` (fire spillerfoto). `manifest.webmanifest` og `ikon/` gjør at den kan lagres på hjemskjermen. PNG-ene er laget fra `ikon/ikon.svg` og må lages på nytt hvis den endres. Det er ingen service worker, så appen er ikke laget for bruk uten nett. Det finnes ingen byggesteg, avhengigheter, backend, linter eller tester. Eneste eksterne ressurs er Google Fonts (Anybody og Onest).
 
 ## Kjøre og teste
 
@@ -16,6 +16,8 @@ python3 -m http.server 8000   # åpne http://localhost:8000
 
 - Test i mobilbredde. Fra 560px og opp vises appen i en telefonramme.
 - «Testmeny» nederst på velkomstskjermen og profilen kan fylle inn eksempeldata eller nullstille. Eksempeldata erstatter lagret framgang.
+
+Appen publiseres med GitHub Pages fra `main`, på https://havardb.github.io/triks-fotballapp/. Alle stier må være relative, siden den ligger i en undermappe.
 
 ## Arkitektur
 

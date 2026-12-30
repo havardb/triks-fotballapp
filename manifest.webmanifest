@@ -1,0 +1,17 @@
+{
+  "name": "Triks fotballapp",
+  "short_name": "Triks",
+  "description": "Gjør øvelser på ordentlig. Fyll kortsamlingen.",
+  "lang": "nb",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ff5f33",
+  "theme_color": "#ff5f33",
+  "icons": [
+    { "src": "ikon/ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "ikon/ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "ikon/ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
