@@ -135,8 +135,9 @@ input[type=text]{width:100%;min-height:52px;border:2px solid var(--ink);border-r
 /* straffespark */
 .strf{min-height:100%;background:var(--lime);display:flex;flex-direction:column;gap:14px;padding:6px 18px 20px}.strf p{margin-top:4px;font-weight:500}
 .bane{display:block;width:100%;border-radius:18px}
-.sikt{display:grid}.sikt label{display:flex;justify-content:space-between;font-weight:700}.sikt b{font-family:var(--disp)}.sikt input{width:100%;height:44px;margin:0;accent-color:var(--ink);cursor:pointer}
-.strf>.btn{margin-top:auto}
+.kraft{position:relative;height:26px;margin-top:8px;border-radius:13px;box-shadow:inset 0 0 0 3px var(--ink);background:linear-gradient(90deg,#fff 0 55%,#2f9e6e 55% 85%,var(--or) 85%)}
+.kraft i{position:absolute;top:-5px;width:8px;height:36px;margin-left:-4px;border-radius:4px;background:var(--ink)}
+.strf>.btn{margin-top:auto;min-height:88px;font-size:22px;user-select:none;-webkit-user-select:none}
 details.test{margin:8px 18px 24px;font-size:14px}details.test summary{min-height:44px;display:flex;align-items:center;color:var(--ink2);cursor:pointer;width:max-content}
 details.test div{display:grid;gap:10px}
 </style>
@@ -162,10 +163,11 @@ const DATA={
  {id:'rull',navn:'Sålerulling',kat:'Finter',krav:[20,40,60],enhet:'rullinger',steg:['Legg sålen lett oppå ballen.','Rull den sidelengs og stopp den med den andre foten.','Rull tilbake. Hver rulling teller.'],kort:'Kjevla'},
  {id:'slalom',navn:'Slalåm mellom 5 gjenstander',kat:'Finter',krav:[3,6,10],enhet:'runder',steg:['Sett ut 5 sko, flasker eller kjegler med én meter mellom.','Før ballen i slalåm fram og tilbake. Det er én runde.','Hold ballen tett, også når du øker farten.'],kort:'Kometen'}
  ],
- /* Straffespark, ca. 40 % mål i snitt. Hvert mål gir ett ekstrakort.
-    svak: sjanse for svakt skudd midt i mål. pluss: tillegg ved full vinkel og fart. bom: risiko for å bomme ved maks vinkel eller maks fart.
-    minne: hvor mye sjansen faller for hvert skudd på rad til samme side, opptil minneMaks. */
- straffe:{svak:.16,pluss:.54,bom:.32,minne:.1,minneMaks:3,vinkel:17,fart:[50,120]},
+ /* Straffespark: to trykk, først retning, så kraft. Hvert mål gir ett ekstrakort.
+    bunn + pluss: sjanse for mål helt inntil stolpen med full, men gyldig kraft. maksKraft: over dette går ballen over.
+    utslag: hvor langt pilen går, der 1 er stolpen. pilTid og kraftTid: millisekunder fra ende til ende.
+    tempo: hvor mye raskere det går per mål på rad, opptil tempoMaks. minne: hvor mye sjansen faller per skudd på rad til samme side. */
+ straffe:{bunn:.05,pluss:.65,maksKraft:.85,utslag:1.3,pilTid:1100,kraftTid:900,tempo:.1,tempoMaks:5,minne:.1,minneMaks:3},
  ekstra:[
  {id:'kryss',navn:'Rett i vinkelen',kort:'Krysset'},
  {id:'chip',navn:'Lett chip midt i mål',kort:'Lobben'},
@@ -311,45 +313,59 @@ function register(id,n,t=Date.now()){
 ].forEach(([id,pos,bg,m,sk,h,hc,sh,st,so])=>FIG[id]={...FIG[pos],blade:0,bg,m,sk,h,hc,sh,st,so});
 
 /* ---------- STRAFFESPARK ---------- */
-/* a: vinkel -1..1, v: fart 0..1, n: skudd på rad til samme side før dette */
+/* a: retning, der ±1 er stolpene, v: kraft 0..1, n: skudd på rad til samme side før dette */
 const EK=DATA.ekstra,antEk=()=>EK.filter(e=>S.ekstra[e.id]).length;
-let skudd={a:0,v:.5},W=null,minne={side:'',n:0};
+let skudd={a:0,v:0},W=null,minne={side:'',n:0},rekke=0,fase='',pekt=false;
 const sideAv=a=>a<-.2?'til venstre':a>.2?'til høyre':'midt i mål';
-const bomme=x=>DATA.straffe.bom*Math.max(0,(Math.abs(x)-.8)/.2);
 const husker=a=>minne.side===sideAv(a)?Math.min(minne.n,DATA.straffe.minneMaks):0;
 function utfall(a,v,n=0){
- const D=DATA.straffe,ba=bomme(a),bv=bomme(v),inne=(1-ba)*(1-bv);
- if(Math.random()>=inne)return ba>=bv?'utenfor':'over';
- const p=Math.max(.05,(D.svak+D.pluss*(Math.abs(a)+v)/2)*inne-D.minne*n);
- return Math.random()<p/inne?'maal':'redning';
+ const D=DATA.straffe,q=Math.abs(a);
+ if(q>1)return 'utenfor';if(v>D.maksKraft)return 'over';
+ return Math.random()<Math.max(.03,D.bunn+D.pluss*q*v/D.maksKraft-D.minne*n)?'maal':'redning';
 }
 function nyttKort(){
  const l=EK.filter(e=>!S.ekstra[e.id]),v=l.length?l:EK,e=v[Math.floor(Math.random()*v.length)];
  S.ekstra[e.id]=(S.ekstra[e.id]||0)+1;R=null; /* R=null: «Angre» på en øvelse skal ikke kunne slette kortet */
  return W={id:e.id,ny:!!l.length};
 }
-const sikte=(a,v)=>[180+a*116,158-v*92];
+const sikte=(a,v)=>{const m=DATA.straffe.maksKraft;return [180+a*116,v<=m?158-v/m*92:66-(v-m)/(1-m)*46]};
 const KP={sk:S3,h:'buzz',hc:'#1a0d0a',sh:'#dcf53a',st:'#2b0b33',so:'#dcf53a',bg:['#fff']};
 const keeper=(ba,fa)=>`<g transform="translate(-100 -140)">${fig({...KP,p:[[100,50],[100,82],[100,140],ba,fa,[[84,186],[80,230],[70,237]],[[116,186],[120,230],[134,237]],null]})}${blob(...ba[1],10,'#fff')+blob(...fa[1],10,'#fff')}</g>`;
 const flytt=(x,y,g,s)=>`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${g.toFixed(1)}deg) scale(${s})`;
 const bane=()=>`<svg class="bane" viewBox="0 0 360 300" aria-hidden="true"><rect width="360" height="172" fill="#3f7bff"/><g fill="#8fb4ff">${[0,1,2].map(y=>Array.from({length:13},(_,x)=>`<circle cx="${x*30+(y%2)*15}" cy="${y*26+8}" r="9"/>`).join('')).join('')}</g><rect y="168" width="360" height="132" fill="#2f9e6e"/><path d="M0 200H360V232H0zM0 268H360V300H0z" fill="#38ab79"/>
  <rect x="50" y="50" width="260" height="120" fill="#2b0b3370"/><path d="${Array.from({length:12},(_,i)=>`M${70+i*20} 50V170`).join('')}${Array.from({length:5},(_,i)=>`M50 ${70+i*20}H310`).join('')}" stroke="#ffffff70" stroke-width="1.5"/><path d="M50 172V50H310V172" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>
  <g id="ks" style="transform:${flytt(180,123.5,0,.5)}">${keeper([[62,104],[44,72]],[[138,104],[156,72]])}</g><g id="kd" hidden style="transform:${flytt(180,123.5,0,.5)}">${keeper([[78,46],[90,14]],[[122,46],[110,14]])}</g>
- <ellipse cx="180" cy="274" rx="20" ry="5" fill="#2b0b3340"/><line id="sl" stroke="#dcf53a" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 9"/><circle id="sm" r="11" fill="none" stroke="#dcf53a" stroke-width="4"/><g id="bl" style="transform:${flytt(180,258,0,1.1)}">${ball(0,0)}</g></svg>`;
-const vTekst=a=>{const g=Math.round(a*DATA.straffe.vinkel);return g?`${Math.abs(g)}° ${g<0?'venstre':'høyre'}`:'Rett fram'};
-const fTekst=v=>{const [l,h]=DATA.straffe.fart;return Math.round(l+v*(h-l))+' km/t'};
-function siktOpp(){
- const {a,v}=skudd,[x,y]=sikte(a,v);
- for(const [id,s] of [['va',vTekst(a)],['fa',fTekst(v)]]){$('#'+id).setAttribute('aria-valuetext',s);$('#'+id+'t').textContent=s}
- const sl=$('#sl'),sm=$('#sm');Object.entries({x1:180,y1:236,x2:x,y2:y+13}).forEach(([k,n])=>sl.setAttribute(k,n));sm.setAttribute('cx',x);sm.setAttribute('cy',y);
+ <ellipse cx="180" cy="274" rx="20" ry="5" fill="#2b0b3340"/><g id="pil"><line id="sl" x1="180" y1="236" stroke="#dcf53a" stroke-width="7" stroke-linecap="round"/><path id="sm" d="M0-16L15 12H-15z" fill="#dcf53a" stroke="#2b0b33" stroke-width="3" stroke-linejoin="round"/></g><g id="bl" style="transform:${flytt(180,258,0,1.1)}">${ball(0,0)}</g></svg>`;
+function tegnSikte(){
+ const [x,y]=sikte(skudd.a,fase==='kraft'?skudd.v:.42),g=Math.atan2(x-180,236-y)*180/Math.PI;
+ $('#sl').setAttribute('x2',x);$('#sl').setAttribute('y2',y);$('#sm').setAttribute('transform',`translate(${x} ${y}) rotate(${g})`);
+ $('#km').style.left=skudd.v*100+'%';
 }
+/* Går jevnt fram og tilbake mellom 0 og 1 */
+const pendel=x=>{x%=2;return x>1?2-x:x};
+function startFase(f){
+ fase=f;const D=DATA.straffe,el=$('#pil'),fart=1+D.tempo*Math.min(rekke,D.tempoMaks),t0=performance.now(),start=f==='pil'?Math.random()*2:0;
+ const steg=nå=>{
+  if(fase!==f||!el.isConnected)return;
+  const x=pendel(start+Math.max(0,nå-t0)*fart/(f==='pil'?D.pilTid:D.kraftTid));
+  if(f==='pil')skudd={a:(x*2-1)*D.utslag,v:0};else skudd.v=x;
+  tegnSikte();requestAnimationFrame(steg);
+ };
+ steg(t0);
+}
+/* Det som er tegnet når man trykker, er det som gjelder */
+function trykk(){
+ if(fase==='pil'){$('#sk').textContent='Skyt';$('#su').textContent='Retningen er låst. Trykk for å skyte.';startFase('kraft')}
+ else if(fase==='kraft'){fase='';skyt()}
+}
+
 function skyt(){
- const {a,v}=skudd,u=utfall(a,v,husker(a)),side=a<0||(!a&&Math.random()<.5)?-1:1,ms=900-v*500;
+ const {a,v}=skudd,u=utfall(a,v,husker(a)),side=a<0||(!a&&Math.random()<.5)?-1:1,ms=850-v*450;
  minne={side:sideAv(a),n:minne.side===sideAv(a)?minne.n+1:1};
  let [x,y]=sikte(a,v);
- if(u==='utenfor')x=180+side*156;if(u==='over')y=20;
- if(u==='maal'){nyttKort();save()}
- main.querySelectorAll('.sikt input,#sk').forEach(e=>e.disabled=true);$('#sl').style.display=$('#sm').style.display='none';
+ if(u==='utenfor')x=180+side*Math.max(148,Math.abs(a)*116);if(u==='over')y=20;
+ if(u==='maal'){rekke++;nyttKort();save()}else rekke=0;
+ pekt=false;$('#sk').disabled=true;$('#pil').style.display='none';
  $('#st').textContent='Skuddet går …';
  /* Keeper: rett på ballen ved redning, ellers til motsatt side */
  const ks=$('#ks'),kd=$('#kd'),bl=$('#bl');
@@ -364,7 +380,7 @@ function skyt(){
  bl.getBoundingClientRect();bl.style.transform=flytt(x,y,side*540,.62);
  tick=setTimeout(()=>{
   $('#st').textContent={maal:'Mål!',redning:'Keeper tok den',utenfor:'Utenfor',over:'Over mål'}[u];
-  $('#su').textContent={maal:'Du har vunnet et ekstra kort.',redning:minne.n>1?`Keeperen husket at du skyter ${minne.side}.`:'Prøv en ny vinkel eller en annen fart.',utenfor:'Sikt litt lenger inn fra stolpen.',over:'Ta litt av farten.'}[u];
+  $('#su').textContent={maal:'Du har vunnet et ekstra kort.',redning:minne.n>1?`Keeperen husket at du skyter ${minne.side}.`:v<.45?'Prøv med mer kraft.':'Prøv nærmere stolpen.',utenfor:'Sikt litt lenger inn fra stolpen.',over:'Skyt med litt mindre kraft.'}[u];
   const b=$('#sk');b.disabled=false;b.textContent=u==='maal'?'Hent kortet':'Skyt igjen';delete b.dataset.do;b.dataset.go=u==='maal'?'vunnet':'straffe';b.focus({preventScroll:true});
  },ms+250);
 }
@@ -410,9 +426,9 @@ const V={
   <div class="aft">${xpRow(r)}${newB(r)}${r.t1<3?`<p>${left(e)}.</p>`:''}<button class="btn lime" data-go="ovelser">Velg en ny øvelse</button><button class="btn line" data-go="samling">Se samlingen</button>${undo}</div></div>`}
   return `<div class="miss"><p style="font-weight:600">${e.navn}</p><div><div class="num huge">${r.n}</div><h1>${r.rec?'Ny rekord!':'Bra jobba!'}</h1><p style="margin-top:8px;font-size:18px;font-weight:600">${tier(e)>2?`Rekorden din er ${best(e)}.`:left(e)+'.'}</p></div>${track(e)}${xpRow(r)}${newB(r)}<div style="margin-top:auto;display:grid;gap:10px;justify-items:center"><button class="btn" data-go="r-${e.id}">Prøv igjen</button><button class="btn line" data-go="hjem">Ferdig for nå</button>${undo}</div></div>`},
  samling(){return `<section class="top pad"><h1>${cards()} av ${EX.length} kort</h1><p style="margin:6px 0 12px;font-weight:500">Trykk på et kort for å se hva som skal til. Du kan ta ett nytt nivå per øvelse per dag.</p>${bar(cards()/EX.length,`${cards()} av ${EX.length} kort`)}</section><section class="pad grid">${EX.map(e=>`<button data-go="o-${e.id}">${card(e,tier(e),best(e))}<span class="need">${tier(e)>2?'Høyeste nivå':venter(e)?left(e):`${DATA.nivaer[tier(e)+1]}: ${target(e)} ${e.enhet}${e.sek?` på ${e.sek} sek`:''}`}</span></button>`).join('')}</section><section class="top pad"><h2>${antEk()} av ${EK.length} ekstrakort</h2><p style="margin:6px 0 14px;font-weight:500">Du vinner dem ved å score på straffespark.</p><button class="btn" data-go="straffe">Ta en straffe</button></section><section class="pad grid">${EK.map(e=>`<div>${card(e,S.ekstra[e.id]?4:0,'×'+S.ekstra[e.id])}</div>`).join('')}</section>`},
- straffe(){return `<div class="strf">${back('hjem','Hjem')}<div role="status"><h1 id="st">Straffespark</h1><p id="su">${minne.n>1?`Keeperen venter at du skyter ${minne.side} igjen.`:minne.n?`Keeperen husker at du skjøt ${minne.side}.`:'Velg vinkel og fart. Mål gir et ekstra kort.'}</p></div>${bane()}
- <div class="sikt"><label for="va">Vinkel<b id="vat"></b></label><input type="range" id="va" min="-100" max="100" step="5" value="${Math.round(skudd.a*100)}"><label for="fa">Fart<b id="fat"></b></label><input type="range" id="fa" min="0" max="100" step="5" value="${Math.round(skudd.v*100)}"></div>
- <button class="btn" id="sk" data-do="skyt">Skyt</button></div>`},
+ straffe(){return `<div class="strf">${back('hjem','Hjem')}<div role="status"><h1 id="st">Straffespark</h1><p id="su">${minne.n>1?`Keeperen venter at du skyter ${minne.side} igjen.`:minne.n?`Keeperen husker at du skjøt ${minne.side}.`:'Trykk når pilen peker dit du vil skyte.'}</p></div>${bane()}
+ <div><div class="row" style="justify-content:space-between"><b>Kraft</b><b class="sm">${rekke?`${rekke} mål på rad. Det går raskere!`:'Mål gir et ekstra kort'}</b></div><div class="kraft" aria-hidden="true"><i id="km"></i></div></div>
+ <button class="btn" id="sk" data-do="skyt">Lås retningen</button></div>`},
  vunnet(){const e=EK.find(e=>e.id===W.id),n=S.ekstra[e.id];return `<div class="rew"><h1 class="bef">Mål! Du vant et kort</h1><h1 class="aft"></h1>
   <button class="flip" data-do="flip" aria-label="Åpne kortet"><span>${backCard()}${card(e,4,'×'+n,'front')}</span></button>${konfetti()}
   <div class="bef" style="width:100%;margin-top:auto"><button class="btn lime" data-do="flip">Åpne kortet</button></div>
@@ -433,7 +449,7 @@ function show(v){
  view=v;const [a,b]=v.split('-');
  main.innerHTML=V[a](b);main.scrollTop=0;
  nav.hidden=['start','r','res','straffe','vunnet'].includes(a);
- if(a==='straffe')siktOpp();
+ fase='';if(a==='straffe'){pekt=false;startFase('pil')}
  const cur=a==='o'?'ovelser':a;
  nav.innerHTML=TABS.map(([i,l])=>`<button data-go="${i}" ${i===cur?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[i]}</svg>${l}</button>`).join('');
  if(!first)main.focus({preventScroll:true});first=false;
@@ -459,17 +475,21 @@ function demo(){
 }
 const DO={
  reg(){const n=cnt();if(!n)return;R=register(view.split('-')[1],n);save();show('res');try{history.replaceState(null,'','#res')}catch(e){}},
+ skyt(){if(pekt)pekt=false;else trykk()}, /* mus og finger er alt håndtert ved pointerdown */
  flip(){const r=$('.rew');if(r.classList.contains('open'))return;r.classList.add('open');const vu=view==='vunnet',e=vu?EK.find(e=>e.id===W.id):ex(R.id);r.querySelector('h1.aft').textContent=vu?`${e.kort}!`:`${e.kort} i ${DATA.nivaer[R.t1].toLowerCase()}!`;$('.flip').setAttribute('aria-label',`${e.kort}, ${vu?'ekstrakort':DATA.nivaer[R.t1]}`)},
  undo(){S=JSON.parse(R.snap);const id=R.id;R=null;save();go('r-'+id)},
- timer,skyt,null(){setN(0)},
- demo(){demo();R=W=null;minne={side:'',n:0};save();go('hjem')},
- reset(b){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Sikker? Trykk én gang til';return}S=fresh();R=W=null;minne={side:'',n:0};formAva=0;save();go('start')}
+ timer,null(){setN(0)},
+ demo(){demo();R=W=null;minne={side:'',n:0};rekke=0;save();go('hjem')},
+ reset(b){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Sikker? Trykk én gang til';return}S=fresh();R=W=null;minne={side:'',n:0};rekke=0;formAva=0;save();go('start')}
 };
 $('#app').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.go)go(d.go);else if(d.do)DO[d.do](b);else if(d.add)setN(cnt()+ +d.add);
  else if(d.f){filter=d.f;const y=main.scrollTop;show('ovelser');main.scrollTop=y;main.querySelector(`[data-f="${filter}"]`).focus()}
  else if(d.ava){formAva=+d.ava;main.querySelectorAll('[data-ava]').forEach(x=>x.setAttribute('aria-pressed',x===b))}});
-main.addEventListener('input',e=>{const i=e.target;if(i.id==='n')$('#ok').disabled=!cnt();else if(i.id==='va'||i.id==='fa'){skudd[i.id==='va'?'a':'v']=i.value/100;siktOpp()}});
+main.addEventListener('input',e=>{const i=e.target;if(i.id==='n')$('#ok').disabled=!cnt()});
+/* Straffen skal reagere når fingeren treffer skjermen, ikke når den slippes */
+main.addEventListener('pointerdown',e=>{if(!e.button&&e.target.closest('[data-do=skyt]:enabled')){pekt=true;trykk()}});
+main.addEventListener('pointercancel',()=>{pekt=false});
 main.addEventListener('focusin',e=>{if(e.target.id==='n')e.target.select()});
 main.addEventListener('keydown',e=>{if(e.target.id==='n'&&e.key==='Enter')DO.reg()});
 main.addEventListener('submit',e=>{e.preventDefault();S.navn=$('#nick').value.trim()||'Spiller';S.ava=formAva;save();go('hjem')});
