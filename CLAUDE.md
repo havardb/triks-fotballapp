@@ -6,7 +6,7 @@ Veiledning for Claude Code (claude.ai/code) i dette repoet.
 
 Triks er en klikkbar mobilprototype av en fotballapp for ungdom. Brukeren gjør en øvelse på ordentlig, registrerer resultatet selv og får samlekort i bronse, sølv og gull, pluss XP, badges og et ukesmål.
 
-Appen ligger i `index.html` (HTML, CSS og vanilla JS) og `img/` (fire spillerfoto). `manifest.webmanifest` og `ikon/` gjør at den kan lagres på hjemskjermen. PNG-ene er laget fra `ikon/ikon.svg` og må lages på nytt hvis den endres. Det er ingen service worker, så appen er ikke laget for bruk uten nett. Det finnes ingen byggesteg, avhengigheter, backend, linter eller tester. Eneste eksterne ressurs er Google Fonts (Anybody og Onest).
+Appen ligger i `index.html` (HTML, CSS og vanilla JS) og `img/` (tolv spillerfoto). `manifest.webmanifest` og `ikon/` gjør at den kan lagres på hjemskjermen. PNG-ene er laget fra `ikon/ikon.svg` og må lages på nytt hvis den endres. Det er ingen service worker, så appen er ikke laget for bruk uten nett. Det finnes ingen byggesteg, avhengigheter, backend, linter eller tester. Eneste eksterne ressurs er Google Fonts (Anybody og Onest).
 
 ## Kjøre og teste
 
@@ -21,7 +21,7 @@ Appen publiseres med GitHub Pages fra `main`, på https://havardb.github.io/trik
 
 ## Arkitektur
 
-Skriptet i `index.html` er delt med kommentarbannere: INNHOLD, FIGURER, STRAFFESPARK, SKJERMER, NAVIGASJON og START.
+Skriptet i `index.html` er delt med kommentarbannere: INNHOLD, FIGURER, STRAFFESPARK, SKJERMER, KORTFILM, NAVIGASJON og START.
 
 **Innhold og regler:** `DATA` har øvelser, grenser, XP og badges. `krav` er `[bronse, sølv, gull]`, og `sek` gir øvelsen nedtelling.
 
@@ -45,7 +45,9 @@ Skriptet i `index.html` er delt med kommentarbannere: INNHOLD, FIGURER, STRAFFES
 
 **Hendelser:** Klikk håndteres samlet på `#app` via data-attributter på `<button>`: `data-go` (naviger), `data-do` (handling i `DO`), `data-add`, `data-f` (filter) og `data-ava`. Ikke legg lyttere på elementer inne i skjermene, siden de forsvinner ved neste rendring.
 
-**Grafikk:** `art()` tegner kortene som SVG. Hver øvelse har en figur i `FIG`, der `p` er leddposisjoner i rekkefølgen gitt i kommentaren over. Øvelser i `FOTO` viser foto på kortet i stedet, mens den tegnede figuren fortsatt brukes ved «Slik gjør du».
+**Grafikk:** `art()` tegner kortene som SVG. Hver øvelse har en figur i `FIG`, der `p` er leddposisjoner i rekkefølgen gitt i kommentaren over. Øvelser i `FOTO` (nå alle tolv) viser foto på kortet i stedet, mens den tegnede figuren fortsatt brukes ved «Slik gjør du».
+
+**Kortfilm:** Når et kort åpnes, legger `film()` en animasjon over skjermen (ca. 3 sekunder, lengst for gull). Resultatskjermen er allerede åpnet under. Trykk hopper over, `show()` rydder opp, og ved `prefers-reduced-motion` vises kortet med en gang.
 
 `window.claude?.hot` i START bevarer tilstanden når siden lastes på nytt som Claude-artefakt. Koden må også virke uten den.
 
@@ -63,6 +65,8 @@ Skriptet i `index.html` er delt med kommentarbannere: INNHOLD, FIGURER, STRAFFES
 - Bruk fargevariablene i `:root` (`--ink`, `--or`, `--pink`, `--lime`) framfor nye farger.
 - Behold tilgjengeligheten: `aria-*`, synlig fokus, trykkflater på minst 44px og støtte for `prefers-reduced-motion`.
 
-## Kjent mangel
+## Bilder og lisenser
 
-`foto` er tomt for alle fire spillerne i `FOTO`. Fotograf, lisens og kildelenke må fylles inn. Ikke finn på disse opplysningene.
+Nye spillerfoto må ha fri lisens. Fyll ut `foto`, `lisens`, `lisensUrl` og `kilde` i `FOTO`, som vises under «Om bildene».
+
+**Kjent mangel:** `foto` er tomt for Messi, Haaland, Mbappé og Ødegaard. Ikke finn på disse opplysningene.

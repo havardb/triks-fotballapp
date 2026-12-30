@@ -122,11 +122,34 @@ input[type=text]{width:100%;min-height:52px;border:2px solid var(--ink);border-r
 .open .flip>span{transform:rotateY(180deg)}.rew:not(.open) .flip{animation:wob 1.6s ease-in-out infinite}
 @keyframes wob{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-3deg)}80%{transform:rotate(3deg)}90%{transform:rotate(-2deg)}}
 .rew:not(.open) .aft{display:none}.open .bef{display:none}.aft{display:grid;gap:12px;width:100%}
-.conf{position:absolute;left:50%;top:240px;width:0;height:0;pointer-events:none}.conf i{position:absolute;width:12px;height:18px;opacity:0}.open .conf i{animation:pop 1.3s ease-out forwards}
+.conf{position:absolute;left:50%;top:240px;width:0;height:0;pointer-events:none}.conf i{position:absolute;width:12px;height:18px;opacity:0}.slutt .conf i{animation:pop 1.3s ease-out forwards}
 @keyframes pop{0%{opacity:1;transform:translate(0,0)}80%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(520deg)}}
 .xp{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-weight:600;font-size:15px}.xp span{padding:6px 12px;border-radius:16px;background:#ffffff1f}.xp .tot{background:var(--lime);color:var(--ink);font-weight:800}
 .miss{min-height:100%;background:var(--or);display:flex;flex-direction:column;gap:18px;padding:28px 18px}.miss .huge{font-size:120px;font-stretch:125%;line-height:.95}.miss .xp{justify-content:flex-start}.miss .xp span{background:#fff}.miss .xp .tot{background:var(--lime)}
 .nb{display:flex;align-items:center;gap:12px;text-align:left;background:var(--w);color:var(--ink);border-radius:18px;padding:10px 14px}.nb svg{width:52px;flex:none}
+/* kortfilm: ballen kommer mot deg, treffer, og kortet lander der det skal ligge */
+.film{position:absolute;inset:0;z-index:5;width:100%;overflow:hidden;background:var(--ink);color:var(--w);transition:opacity .35s;--gl:#e8a672}
+.film.n2{--gl:#e6ecf3}.film.n3{--gl:#ffd834}.film.n4{--gl:#ff8fc7}.film.ut{opacity:0;pointer-events:none}
+.film>*{position:absolute}
+.film .str{left:50%;top:var(--cy);width:1500px;height:1500px;margin:-750px;border-radius:50%;background:repeating-conic-gradient(var(--gl) 0 9deg,transparent 9deg 24deg);-webkit-mask:radial-gradient(#000,transparent 62%);mask:radial-gradient(#000,transparent 62%);animation:str 2.7s 1.05s linear both}
+.film .bll{left:50%;top:var(--cy);width:80px;height:80px;margin:-40px;animation:bll 1.05s cubic-bezier(.7,0,.9,.5) both}
+.film .bll svg{display:block;width:100%;height:100%;animation:rull 1.05s linear}
+.film .rng{left:50%;top:var(--cy);width:200px;height:200px;margin:-100px;border:14px solid var(--gl);border-radius:50%;animation:rng .8s 1.05s ease-out both}
+.film .gli{inset:0;background:#fff;animation:gli .55s 1s ease-out both}
+.film .flip{margin:0;animation:inn 1.5s 1.05s cubic-bezier(.2,.9,.3,1) both}
+.film .flip>span{transition:none;transform:rotateY(180deg);animation:snu 1.5s 1.05s cubic-bezier(.15,.7,.3,1) both}
+.film .hop{left:0;right:0;bottom:22px;font-size:14px;font-weight:600;opacity:.75}
+.film.n3 .str{animation-duration:3.5s}.film.n3 .gl2{animation-delay:2.45s}.film.n3 .rn2{animation-delay:2.5s}
+.film.n3 .flip{animation-name:inn,slag;animation-duration:1.5s,.5s;animation-delay:1.05s,2.5s;animation-fill-mode:both,none}
+.rask .flip>span{transition:none}
+@keyframes bll{0%{transform:translateY(190px) scale(.12)}99%{opacity:1;transform:scale(12)}100%{opacity:0;transform:scale(12)}}
+@keyframes rull{to{transform:rotate(620deg)}}
+@keyframes gli{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
+@keyframes rng{0%{opacity:0;transform:scale(.2)}10%{opacity:1}100%{opacity:0;transform:scale(5)}}
+@keyframes str{0%{opacity:0;transform:rotate(0) scale(.3)}15%{opacity:.75}100%{opacity:.45;transform:rotate(70deg)}}
+@keyframes inn{0%{opacity:0;transform:scale(2.6)}12%{opacity:1}65%{transform:scale(.94)}100%{opacity:1;transform:none}}
+@keyframes snu{from{transform:rotateY(-540deg)}to{transform:rotateY(180deg)}}
+@keyframes slag{0%,100%{transform:none}30%{transform:scale(1.14) rotate(-2deg)}60%{transform:scale(.97) rotate(1deg)}}
 /* samling og profil */
 .grid{align-items:start;display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid button{display:block;text-align:left}.grid .need{display:block;margin-top:6px;font-weight:600;font-size:14px;line-height:1.3}
 .bdg{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 10px;margin-top:14px;text-align:center}.bdg svg{width:74px;display:block;margin:0 auto 6px}.bdg b{display:block;font-size:14px;line-height:1.2}.bdg small{font-size:13px;line-height:1.25;display:block;color:var(--ink2);margin-top:2px}
@@ -139,7 +162,7 @@ input[type=text]{width:100%;min-height:52px;border:2px solid var(--ink);border-r
 .kraft i{position:absolute;top:-5px;width:8px;height:36px;margin-left:-4px;border-radius:4px;background:var(--ink)}
 .strf>.btn{margin-top:auto;min-height:88px;font-size:22px;user-select:none;-webkit-user-select:none}
 details.test{margin:8px 18px 24px;font-size:14px}details.test summary{min-height:44px;display:flex;align-items:center;color:var(--ink2);cursor:pointer;width:max-content}
-details.test div{display:grid;gap:10px}
+details.test div{display:grid;gap:10px}details.test a{color:inherit}
 </style>
 
 <script>
@@ -152,16 +175,16 @@ const DATA={
  ovelser:[
  {id:'triks',navn:'Triksing, valgfri fot',kat:'Triksing',krav:[10,25,50],enhet:'triks',steg:['Slipp ballen ned mot vrista.','Stram ankelen og løft ballen rett opp, omtrent til knehøyde.','Tell hver berøring til ballen treffer bakken.'],kort:'Messi'},
  {id:'hode',navn:'Triksing på hodet',kat:'Triksing',krav:[5,10,25],enhet:'på hodet',steg:['Kast ballen lavt opp og møt den med panna.','Hold blikket på ballen og bruk knærne til å fjære.','Bruk en lett ball, og stopp hvis du får vondt i hodet.'],kort:'Haaland'},
- {id:'lar',navn:'Triksing på låret',kat:'Triksing',krav:[10,20,40],enhet:'på låret',steg:['Løft kneet til låret er omtrent vannrett.','Treff ballen midt på låret, ikke på kneet.','Bytt gjerne bein underveis.'],kort:'Fjæra'},
- {id:'svak',navn:'Triksing med svakeste fot',kat:'Triksing',krav:[5,15,30],enhet:'triks',steg:['Bruk bare foten du vanligvis ikke skyter med.','Små, lave touch er lettest å kontrollere.','Tell til ballen treffer bakken eller den andre foten.'],kort:'Begge beina'},
- {id:'taa',navn:'Tåtouch på ballen',kat:'Ballkontroll',krav:[30,45,60],enhet:'touch',sek:30,steg:['Ballen ligger stille foran deg.','Tapp lett på toppen med annenhver fot, som å løpe på stedet.','Tell hver berøring i 30 sekunder.'],kort:'Trommisen'},
- {id:'innside',navn:'Innside til innside',kat:'Ballkontroll',krav:[30,50,70],enhet:'touch',sek:30,steg:['Stå med lett bøyde knær og ballen mellom føttene.','Spill ballen fra innside til innside.','Tell hver berøring i 30 sekunder.'],kort:'Pendelen'},
+ {id:'lar',navn:'Triksing på låret',kat:'Triksing',krav:[10,20,40],enhet:'på låret',steg:['Løft kneet til låret er omtrent vannrett.','Treff ballen midt på låret, ikke på kneet.','Bytt gjerne bein underveis.'],kort:'Hegerberg'},
+ {id:'svak',navn:'Triksing med svakeste fot',kat:'Triksing',krav:[5,15,30],enhet:'triks',steg:['Bruk bare foten du vanligvis ikke skyter med.','Små, lave touch er lettest å kontrollere.','Tell til ballen treffer bakken eller den andre foten.'],kort:'Graham Hansen'},
+ {id:'taa',navn:'Tåtouch på ballen',kat:'Ballkontroll',krav:[30,45,60],enhet:'touch',sek:30,steg:['Ballen ligger stille foran deg.','Tapp lett på toppen med annenhver fot, som å løpe på stedet.','Tell hver berøring i 30 sekunder.'],kort:'Yamal'},
+ {id:'innside',navn:'Innside til innside',kat:'Ballkontroll',krav:[30,50,70],enhet:'touch',sek:30,steg:['Stå med lett bøyde knær og ballen mellom føttene.','Spill ballen fra innside til innside.','Tell hver berøring i 30 sekunder.'],kort:'Bonmatí'},
  {id:'vegg',navn:'Veggpasninger',kat:'Ballkontroll',krav:[20,30,40],enhet:'pasninger',sek:60,steg:['Stå 2–3 meter fra en vegg som tåler ball.','Slå med innsiden og ta imot returen.','Tell pasningene du rekker på ett minutt.'],kort:'Ødegaard'},
- {id:'demp',navn:'Kast opp og demp ballen',kat:'Ballkontroll',krav:[5,10,15],enhet:'på rad',steg:['Kast ballen litt over hodehøyde.','Møt den med foten og trekk foten ned idet den treffer.','Det teller når ballen blir liggende tett ved deg.'],kort:'Puta'},
+ {id:'demp',navn:'Kast opp og demp ballen',kat:'Ballkontroll',krav:[5,10,15],enhet:'på rad',steg:['Kast ballen litt over hodehøyde.','Møt den med foten og trekk foten ned idet den treffer.','Det teller når ballen blir liggende tett ved deg.'],kort:'Bellingham'},
  {id:'over',navn:'Overstegsfinte',kat:'Finter',krav:[10,20,30],enhet:'finter',steg:['Før foten rundt ballen, fra innsiden og ut.','Sett foten ned og ta ballen med motsatt vei.','Tell hver finte. Bytt fot når det sitter.'],kort:'Mbappé'},
- {id:'cruyff',navn:'Cruyff-vending',kat:'Finter',krav:[5,10,20],enhet:'vendinger',steg:['Lat som du skal slå ballen.','Dra den bak støttebeinet med innsiden av foten.','Snu kroppen etter og ta ballen med deg.'],kort:'U-svingen'},
- {id:'rull',navn:'Sålerulling',kat:'Finter',krav:[20,40,60],enhet:'rullinger',steg:['Legg sålen lett oppå ballen.','Rull den sidelengs og stopp den med den andre foten.','Rull tilbake. Hver rulling teller.'],kort:'Kjevla'},
- {id:'slalom',navn:'Slalåm mellom 5 gjenstander',kat:'Finter',krav:[3,6,10],enhet:'runder',steg:['Sett ut 5 sko, flasker eller kjegler med én meter mellom.','Før ballen i slalåm fram og tilbake. Det er én runde.','Hold ballen tett, også når du øker farten.'],kort:'Kometen'}
+ {id:'cruyff',navn:'Cruyff-vending',kat:'Finter',krav:[5,10,20],enhet:'vendinger',steg:['Lat som du skal slå ballen.','Dra den bak støttebeinet med innsiden av foten.','Snu kroppen etter og ta ballen med deg.'],kort:'Cruyff'},
+ {id:'rull',navn:'Sålerulling',kat:'Finter',krav:[20,40,60],enhet:'rullinger',steg:['Legg sålen lett oppå ballen.','Rull den sidelengs og stopp den med den andre foten.','Rull tilbake. Hver rulling teller.'],kort:'Vinícius Jr.'},
+ {id:'slalom',navn:'Slalåm mellom 5 gjenstander',kat:'Finter',krav:[3,6,10],enhet:'runder',steg:['Sett ut 5 sko, flasker eller kjegler med én meter mellom.','Før ballen i slalåm fram og tilbake. Det er én runde.','Hold ballen tett, også når du øker farten.'],kort:'Salah'}
  ],
  /* Straffespark: to trykk, først retning, så kraft. Hvert mål gir ett ekstrakort.
     bunn + pluss: sjanse for mål helt inntil stolpen med full, men gyldig kraft. maksKraft: over dette går ballen over.
@@ -187,12 +210,20 @@ const DATA={
  {id:'halv',navn:'Halve samlingen',krav:'6 av 12 kort'}
  ]
 };
-/* Kort med foto. x, y og b er plassering i kortbildet. Fyll inn foto med fotograf, lisens og lenke til kilden. */
+/* Kort med foto. x, y og b er plassering i kortbildet. foto er fotografen, lisens, lisensUrl og kilde vises under «Om bildene» og må være med. */
 const FOTO={
  triks:{navn:'Messi',src:'img/messi.webp',x:-14,b:228,h:200,foto:''},
  hode:{navn:'Haaland',src:'img/haaland.webp',x:-20,b:240,h:211,foto:''},
  over:{navn:'Mbappé',src:'img/mbappe.webp',x:-26,b:252,h:201,foto:''},
- vegg:{navn:'Ødegaard',src:'img/odegaard.webp',x:34,b:181,h:232,foto:''}
+ vegg:{navn:'Ødegaard',src:'img/odegaard.webp',x:34,b:181,h:232,foto:''},
+ lar:{navn:"Ada Hegerberg",src:'img/hegerberg.webp',x:-6,b:212,h:212,foto:"Steffen Prößdorf",lisens:'CC BY-SA 4.0',lisensUrl:'https://creativecommons.org/licenses/by-sa/4.0',kilde:"https://commons.wikimedia.org/wiki/File:2019-05-17_Fu%C3%9Fball,_Frauen,_UEFA_Women%27s_Champions_League,_Olympique_Lyonnais_-_FC_Barcelona_StP_0733_LR10_by_Stepro.jpg"},
+ svak:{navn:"Caroline Graham Hansen",src:'img/hansen.webp',x:-6,b:212,h:205,foto:"MichaelEmilio",lisens:'CC BY-SA 4.0',lisensUrl:'https://creativecommons.org/licenses/by-sa/4.0',kilde:"https://commons.wikimedia.org/wiki/File:Brann_-_Bar%C3%A7a_Femen%C3%AD_CG3A7081_(cropped).jpg"},
+ taa:{navn:"Lamine Yamal",src:'img/yamal.webp',x:-6,b:212,h:205,foto:"Biso",lisens:'CC BY 4.0',lisensUrl:'https://creativecommons.org/licenses/by/4.0',kilde:"https://commons.wikimedia.org/wiki/File:Lamine_Yamal_in_2025_(cropped).jpg"},
+ innside:{navn:"Aitana Bonmatí",src:'img/bonmati.webp',x:-6,b:212,h:200,foto:"Steffen Prößdorf, beskåret av Kingsif",lisens:'CC BY-SA 4.0',lisensUrl:'https://creativecommons.org/licenses/by-sa/4.0',kilde:"https://commons.wikimedia.org/wiki/File:2019-05-18_Fu%C3%9Fball,_Frauen,_UEFA_Women%27s_Champions_League,_Olympique_Lyonnais_-_FC_Barcelona_StP_1145_LR10_by_Stepro_(cropped).jpg"},
+ demp:{navn:"Jude Bellingham",src:'img/bellingham.webp',x:-6,b:212,h:212,foto:"Bryan Berlin",lisens:'CC BY-SA 4.0',lisensUrl:'https://creativecommons.org/licenses/by-sa/4.0',kilde:"https://commons.wikimedia.org/wiki/File:Jude_Bellingham_England_v_Panama_27_June_26-160_(cropped).jpg"},
+ cruyff:{navn:"Johan Cruyff",src:'img/cruyff.webp',x:-6,b:212,h:218,foto:"Rob Mieremet / Anefo",lisens:'CC0',lisensUrl:'https://creativecommons.org/publicdomain/zero/1.0',kilde:"https://commons.wikimedia.org/wiki/File:Johan_Cruyff_1974c.jpg"},
+ rull:{navn:"Vinícius Júnior",src:'img/vinicius.webp',x:-6,b:212,h:205,foto:"Bryan Berlin",lisens:'CC BY-SA 4.0',lisensUrl:'https://creativecommons.org/licenses/by-sa/4.0',kilde:"https://commons.wikimedia.org/wiki/File:Vin%C3%ADcius_J%C3%BAnior_Brazil_V_Morocco_13_June_2026-207_(cropped).jpg"},
+ slalom:{navn:"Mohamed Salah",src:'img/salah.webp',x:-6,b:212,h:217,foto:"Werner100359",lisens:'CC BY-SA 4.0',lisensUrl:'https://creativecommons.org/licenses/by-sa/4.0',kilde:"https://commons.wikimedia.org/wiki/File:Mohamed_Salah,_Liverpool_FC_gegen_1._FSV_Mainz_05_(Testspiel_23._Juli_2021)_26.jpg"}
 };
 const EX=DATA.ovelser,ex=id=>EX.find(e=>e.id===id);
 
@@ -437,13 +468,36 @@ const V={
   return `<section class="top pad"><div class="row"><span class="av" style="width:84px;height:84px">${avatar(S.ava)}</span><div class="grow"><h1>${esc(S.navn)}</h1><p style="font-weight:600">Nivå ${L.l} · ${S.xp} XP</p></div></div></section>
   <section class="pad"><h2>Siste 7 dager</h2><div class="act">${d7.map(d=>`<div class="${d.n?'':'z'}">${d.n||''}<i style="height:${d.n/mx*84}px"></i>${'søn man tir ons tor fre lør'.split(' ')[new Date(d.t).getDay()]}</div>`).join('')}</div><p class="sm mut" style="margin-top:6px">Antall registreringer per dag</p></section>
   <section class="pad" style="background:#fff"><h2>${S.bdg.length} av ${DATA.badges.length} badges</h2><div class="bdg">${DATA.badges.map(b=>`<div>${badge(b.id,S.bdg.includes(b.id))}<b>${b.navn}</b><small>${S.bdg.includes(b.id)?'Klart':b.krav}</small></div>`).join('')}</div></section>
-  <section class="pad"><h2>Rekorder</h2>${rec.length?`<ul class="recs">${rec.map(e=>`<li><span>${e.navn}</span><b>${best(e)}</b></li>`).join('')}</ul>`:'<p style="margin-top:8px">Ingen ennå. Rekordene dine dukker opp her når du registrerer en øvelse.</p>'}</section><details class="test" style="margin-bottom:0"><summary>Om bildene</summary><div><p>Bildene er beskåret og bakgrunnen er fjernet. Spillerne er ikke knyttet til appen og har ikke godkjent den.</p>${Object.values(FOTO).map(f=>`<p><b>${f.navn}:</b> ${f.foto||'fotograf og lisens er ikke lagt inn ennå'}</p>`).join('')}</div></details>${testMenu()}`}
+  <section class="pad"><h2>Rekorder</h2>${rec.length?`<ul class="recs">${rec.map(e=>`<li><span>${e.navn}</span><b>${best(e)}</b></li>`).join('')}</ul>`:'<p style="margin-top:8px">Ingen ennå. Rekordene dine dukker opp her når du registrerer en øvelse.</p>'}</section><details class="test" style="margin-bottom:0"><summary>Om bildene</summary><div><p>Bildene er beskåret og bakgrunnen er fjernet. Bearbeidede bilder med CC BY-SA kan brukes videre med samme lisens. Spillerne er ikke knyttet til appen og har ikke godkjent den.</p>${Object.values(FOTO).map(f=>`<p><b>${f.navn}:</b> ${f.foto?`Foto: ${f.foto}. <a href="${f.lisensUrl}" target="_blank" rel="noopener">${f.lisens}</a>, <a href="${f.kilde}" target="_blank" rel="noopener">kilde</a>`:'fotograf og lisens er ikke lagt inn ennå'}</p>`).join('')}</div></details>${testMenu()}`}
 };
 function thumb(e){const f=FIG[e.id],t=tier(e);return art(e.id,t).replace('-14 8 228 240','-12 14 226 232')}
 
+/* ---------- KORTFILM ---------- */
+/* Kort animasjon når et kort åpnes. Skjermen under er alt åpnet, så filmkortet lander nøyaktig der det ekte kortet ligger. */
+let filmLyd=null;
+function stoppFilm(){$('.film')?.remove();if(filmLyd){filmLyd.gain.value=0;filmLyd=null}}
+function spillLyd(niv){try{
+ ac??=new(window.AudioContext||webkitAudioContext);ac.resume();const t=ac.currentTime,m=filmLyd=ac.createGain();m.gain.value=.22;m.connect(ac.destination);
+ const tone=(f,s,d,type='triangle',til=f)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t+s);o.frequency.exponentialRampToValueAtTime(til,t+s+d);g.gain.setValueAtTime(.0001,t+s);g.gain.exponentialRampToValueAtTime(1,t+s+.02);g.gain.exponentialRampToValueAtTime(.0001,t+s+d);o.connect(g).connect(m);o.start(t+s);o.stop(t+s+d)};
+ tone(90,0,1.05,'sine',520);tone(150,1.05,.4,'sine',40);
+ [523,659,784,1047,1319,1568].slice(0,niv===3?6:niv===2?4:3).forEach((f,i)=>tone(f,(niv===3?2.3:1.9)+i*.09,.45));
+}catch(e){}}
+function film(niv){
+ const app=$('#app'),mål=$('.rew .flip'),a=app.getBoundingClientRect(),b=mål.getBoundingClientRect(),el=document.createElement('button');
+ el.className='film n'+niv;el.dataset.do='hopp';el.setAttribute('aria-label','Hopp over animasjonen');el.style.setProperty('--cy',b.top-a.top+b.height/2+'px');
+ el.innerHTML=`<span class="str"></span><span class="rng"></span>${niv===3?'<span class="rng rn2"></span>':''}<span class="flip" style="left:${b.left-a.left}px;top:${b.top-a.top}px;width:${b.width}px">${mål.innerHTML}</span><span class="bll"><svg viewBox="-17 -17 34 34">${ball(0,0)}</svg></span><span class="gli"></span>${niv===3?'<span class="gli gl2"></span>':''}<span class="hop">Trykk for å hoppe over</span>`;
+ app.append(el);el.focus({preventScroll:true});spillLyd(niv);
+ tick=setTimeout(ferdigFilm,niv===3?3500:2750);
+}
+function ferdigFilm(hoppet){
+ clearTimeout(tick);const el=$('.film');if(!el||el.classList.contains('ut'))return;
+ if(hoppet===true)stoppFilm();else{el.classList.add('ut');tick=setTimeout(stoppFilm,400)}
+ $('.rew').classList.add('slutt');$('.rew .flip').focus({preventScroll:true});
+}
+
 /* ---------- NAVIGASJON ---------- */
 function show(v){
- clearInterval(tick);
+ clearInterval(tick);stoppFilm();
  const [k,id]=v.split('-');
  if(!S.navn)v='start';else if(v==='start'||!V[k]||(id&&!ex(id))||((k==='o'||k==='r')&&!id)||(v==='res'&&!R)||(v==='vunnet'&&!W))v='hjem';
  view=v;const [a,b]=v.split('-');
@@ -476,7 +530,9 @@ function demo(){
 const DO={
  reg(){const n=cnt();if(!n)return;R=register(view.split('-')[1],n);save();show('res');try{history.replaceState(null,'','#res')}catch(e){}},
  skyt(){if(pekt)pekt=false;else trykk()}, /* mus og finger er alt håndtert ved pointerdown */
- flip(){const r=$('.rew');if(r.classList.contains('open'))return;r.classList.add('open');const vu=view==='vunnet',e=vu?EK.find(e=>e.id===W.id):ex(R.id);r.querySelector('h1.aft').textContent=vu?`${e.kort}!`:`${e.kort} i ${DATA.nivaer[R.t1].toLowerCase()}!`;$('.flip').setAttribute('aria-label',`${e.kort}, ${vu?'ekstrakort':DATA.nivaer[R.t1]}`)},
+ flip(){const r=$('.rew');if(r.classList.contains('open'))return;r.classList.add('open','rask');const vu=view==='vunnet',e=vu?EK.find(e=>e.id===W.id):ex(R.id);r.querySelector('h1.aft').textContent=vu?`${e.kort}!`:`${e.kort} i ${DATA.nivaer[R.t1].toLowerCase()}!`;$('.flip').setAttribute('aria-label',`${e.kort}, ${vu?'ekstrakort':DATA.nivaer[R.t1]}`);
+  main.scrollTop=0;if(matchMedia('(prefers-reduced-motion:reduce)').matches)r.classList.add('slutt');else film(vu?4:R.t1)},
+ hopp(){ferdigFilm(true)},
  undo(){S=JSON.parse(R.snap);const id=R.id;R=null;save();go('r-'+id)},
  timer,null(){setN(0)},
  demo(){demo();R=W=null;minne={side:'',n:0};rekke=0;save();go('hjem')},
